@@ -10,6 +10,7 @@ namespace CameraScripts
         private readonly CameraConfig config;
         private readonly TargetLockConfig targetLockConfig;
         private readonly Transform cameraTransform;
+        private readonly Camera camera;
         private readonly Transform facingTarget;
         private readonly CameraPoseSolver poseSolver = new();
 
@@ -35,6 +36,7 @@ namespace CameraScripts
             this.config = config;
             this.targetLockConfig = targetLockConfig;
             this.cameraTransform = cameraTransform;
+            camera = cameraTransform.GetComponent<Camera>();
             this.target = target;
             this.facingTarget = facingTarget;
         }
@@ -206,13 +208,7 @@ namespace CameraScripts
 
             var pivotPosition = GetPivotPosition();
             var desiredPosition = target.TransformPoint(config.DefaultLocalPosition);
-            desiredPosition = poseSolver.ResolveCollision(
-                pivotPosition,
-                desiredPosition,
-                config.CollisionLayers,
-                config.CollisionRadius,
-                config.CollisionPadding,
-                target);
+            desiredPosition = ResolveGameplayPosition(pivotPosition, desiredPosition);
             var desiredRotation = poseSolver.GetLookRotation(
                 GetDefaultLookPoint(),
                 desiredPosition,
@@ -248,19 +244,19 @@ namespace CameraScripts
         {
             var pivotPosition = GetPivotPosition();
             var desiredRotation = Quaternion.Euler(pitch, yaw, 0f);
-            var shoulderOffset = GetShoulderWorldOffset();
-            var shoulderPivotPosition = pivotPosition + shoulderOffset;
-            var desiredPosition = poseSolver.ResolveCollision(
-                shoulderPivotPosition,
-                shoulderPivotPosition + desiredRotation * GetCameraOffset(),
-                config.CollisionLayers,
-                config.CollisionRadius,
-                config.CollisionPadding,
-                target);
-            var desiredLookRotation = poseSolver.GetLookRotation(
-                GetLookPoint(pivotPosition, shoulderOffset),
-                desiredPosition,
-                cameraTransform.rotation);
+            var shoulderPivotPosition = GetShoulderPivotPosition(pivotPosition);
+            var shoulderOffset = shoulderPivotPosition - pivotPosition;
+            var desiredPosition = ResolveGameplayPosition(
+                pivotPosition,
+                shoulderPivotPosition + desiredRotation * GetCameraOffset());
+            // In manual orbit the arm itself defines the view direction. Looking back at the
+            // pivot becomes unstable as collision shortens the arm almost to zero.
+            var desiredLookRotation = lockTarget == null
+                ? desiredRotation
+                : poseSolver.GetLookRotation(
+                    GetLookPoint(pivotPosition, shoulderOffset),
+                    desiredPosition,
+                    desiredRotation);
             return new Pose(desiredPosition, desiredLookRotation);
         }
 
@@ -286,21 +282,17 @@ namespace CameraScripts
 
                 var pivotPosition = GetPivotPosition();
                 var desiredRotation = Quaternion.Euler(pitch, yaw, 0f);
-                var shoulderOffset = GetShoulderWorldOffset();
-                var shoulderPivotPosition = pivotPosition + shoulderOffset;
+                var shoulderPivotPosition = GetShoulderPivotPosition(pivotPosition);
+                var shoulderOffset = shoulderPivotPosition - pivotPosition;
                 var desiredPosition = shoulderPivotPosition + desiredRotation * GetCameraOffset();
-                desiredPosition = poseSolver.ResolveCollision(
-                    shoulderPivotPosition,
-                    desiredPosition,
-                    config.CollisionLayers,
-                    config.CollisionRadius,
-                    config.CollisionPadding,
-                    target);
+                desiredPosition = ResolveGameplayPosition(pivotPosition, desiredPosition);
                 cameraTransform.position = desiredPosition;
-                cameraTransform.rotation = poseSolver.GetLookRotation(
-                    GetLookPoint(pivotPosition, shoulderOffset),
-                    desiredPosition,
-                    cameraTransform.rotation);
+                cameraTransform.rotation = lockTarget == null
+                    ? desiredRotation
+                    : poseSolver.GetLookRotation(
+                        GetLookPoint(pivotPosition, shoulderOffset),
+                        desiredPosition,
+                        desiredRotation);
             }
 
             isInitialized = true;
@@ -320,6 +312,38 @@ namespace CameraScripts
 
             return new Vector3(0f, 0f,
                 -config.Distance * distanceMultiplier * targetLockConfig.CameraDistanceMultiplier);
+        }
+
+        private Vector3 ResolveGameplayPosition(Vector3 pivotPosition, Vector3 desiredPosition)
+        {
+            var radius = config.CollisionRadius;
+            if (camera != null && !camera.orthographic)
+            {
+                var near = camera.nearClipPlane;
+                var halfHeight = near * Mathf.Tan(camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                var halfWidth = halfHeight * camera.aspect;
+                radius = Mathf.Max(radius, Mathf.Sqrt(near * near + halfHeight * halfHeight + halfWidth * halfWidth));
+            }
+
+            // A sphere cast starting inside a wall's clearance radius reports a zero-distance
+            // hit as its direction crosses the wall tangent. Start from a clear point instead,
+            // then cast towards the unchanged orbit position so that transition remains gradual.
+            var safePivot = poseSolver.ResolveOverlaps(
+                pivotPosition, config.CollisionLayers, radius, config.CollisionPadding, target);
+            var position = poseSolver.ResolveSlidingCollision(
+                safePivot, desiredPosition, config.CollisionLayers, radius, config.CollisionPadding, target);
+            return poseSolver.ResolveOverlaps(position, config.CollisionLayers, radius, config.CollisionPadding, target);
+        }
+
+        private Vector3 GetShoulderPivotPosition(Vector3 pivotPosition)
+        {
+            return poseSolver.ResolveCollision(
+                pivotPosition,
+                pivotPosition + GetShoulderWorldOffset(),
+                config.CollisionLayers,
+                0f,
+                config.CollisionPadding,
+                target);
         }
 
         private Vector3 GetShoulderWorldOffset()

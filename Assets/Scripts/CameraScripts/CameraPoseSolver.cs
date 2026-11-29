@@ -10,7 +10,8 @@ namespace CameraScripts
     {
         private const int MaxCollisionHits = 16;
 
-        private readonly RaycastHit[] collisionHits = new RaycastHit[MaxCollisionHits];
+        private RaycastHit[] collisionHits = new RaycastHit[MaxCollisionHits];
+        private Collider[] overlappingColliders = new Collider[MaxCollisionHits];
 
         public Quaternion GetLookRotation(Vector3 lookPoint, Vector3 cameraPosition, Quaternion fallbackRotation)
         {
@@ -37,22 +38,33 @@ namespace CameraScripts
             }
 
             var direction = pivotToCamera / desiredDistance;
-            var hitCount = collisionRadius > 0f
-                ? Physics.SphereCastNonAlloc(
-                    pivotPosition,
-                    collisionRadius,
-                    direction,
-                    collisionHits,
-                    desiredDistance,
-                    collisionLayers,
-                    QueryTriggerInteraction.Ignore)
-                : Physics.RaycastNonAlloc(
-                    pivotPosition,
-                    direction,
-                    collisionHits,
-                    desiredDistance,
-                    collisionLayers,
-                    QueryTriggerInteraction.Ignore);
+            int hitCount;
+            bool bufferFull;
+            do
+            {
+                hitCount = collisionRadius > 0f
+                    ? Physics.SphereCastNonAlloc(
+                        pivotPosition,
+                        collisionRadius,
+                        direction,
+                        collisionHits,
+                        desiredDistance,
+                        collisionLayers,
+                        QueryTriggerInteraction.Ignore)
+                    : Physics.RaycastNonAlloc(
+                        pivotPosition,
+                        direction,
+                        collisionHits,
+                        desiredDistance,
+                        collisionLayers,
+                        QueryTriggerInteraction.Ignore);
+
+                bufferFull = hitCount == collisionHits.Length;
+                if (bufferFull)
+                {
+                    System.Array.Resize(ref collisionHits, collisionHits.Length * 2);
+                }
+            } while (bufferFull);
 
             var firstRoot = firstIgnoredRoot != null ? firstIgnoredRoot.root : null;
             var secondRoot = secondIgnoredRoot != null ? secondIgnoredRoot.root : null;
@@ -71,12 +83,158 @@ namespace CameraScripts
                     continue;
                 }
 
+                // SphereCast reports an initial overlap as a hit at distance zero, even when
+                // the camera is moving away from that surface. Such a hit must not collapse
+                // the arm against a wall on the opposite side of the player.
+                if (collisionRadius > 0f && hit.distance <= Mathf.Epsilon)
+                {
+                    var awayFromSurface = pivotPosition - hit.collider.ClosestPoint(pivotPosition);
+                    if (awayFromSurface.sqrMagnitude > Mathf.Epsilon &&
+                        Vector3.Dot(awayFromSurface, direction) >= 0f)
+                    {
+                        continue;
+                    }
+                }
+
                 closestDistance = hit.distance;
             }
 
             return closestDistance >= desiredDistance
                 ? desiredPosition
                 : pivotPosition + direction * Mathf.Max(0f, closestDistance - collisionPadding);
+        }
+
+        /// <summary>
+        /// Moves a camera volume towards its orbit position and slides its remaining movement
+        /// along obstacles. The starting position must already have collision clearance.
+        /// </summary>
+        public Vector3 ResolveSlidingCollision(
+            Vector3 start,
+            Vector3 desiredPosition,
+            LayerMask collisionLayers,
+            float radius,
+            float padding,
+            Transform ignoredRoot)
+        {
+            var root = ignoredRoot != null ? ignoredRoot.root : null;
+            var position = start;
+            var remaining = desiredPosition - start;
+            for (var iteration = 0; iteration < 4 && remaining.sqrMagnitude > 0.000001f; iteration++)
+            {
+                var distance = remaining.magnitude;
+                var direction = remaining / distance;
+                int count;
+                bool bufferFull;
+                do
+                {
+                    count = radius > 0f
+                        ? Physics.SphereCastNonAlloc(position, radius, direction, collisionHits, distance,
+                            collisionLayers, QueryTriggerInteraction.Ignore)
+                        : Physics.RaycastNonAlloc(position, direction, collisionHits, distance,
+                            collisionLayers, QueryTriggerInteraction.Ignore);
+                    bufferFull = count == collisionHits.Length;
+                    if (bufferFull)
+                    {
+                        System.Array.Resize(ref collisionHits, collisionHits.Length * 2);
+                    }
+                } while (bufferFull);
+
+                var closest = distance;
+                var normal = Vector3.zero;
+                for (var i = 0; i < count; i++)
+                {
+                    var hit = collisionHits[i];
+                    if (hit.collider == null || hit.collider.transform.root == root || hit.distance >= closest)
+                    {
+                        continue;
+                    }
+
+                    if (hit.distance <= Mathf.Epsilon)
+                    {
+                        var separation = position - hit.collider.ClosestPoint(position);
+                        if (separation.sqrMagnitude > Mathf.Epsilon && Vector3.Dot(separation, direction) >= 0f)
+                        {
+                            continue;
+                        }
+                    }
+
+                    closest = hit.distance;
+                    normal = hit.normal;
+                }
+
+                if (normal == Vector3.zero)
+                {
+                    return position + remaining;
+                }
+
+                var travel = Mathf.Max(0f, closest - padding);
+                position += direction * travel;
+                remaining = Vector3.ProjectOnPlane(remaining - direction * travel, normal);
+            }
+
+            return position;
+        }
+
+        /// <summary>
+        /// Keeps the camera volume clear when the arm begins inside an obstacle's clearance
+        /// radius, including when it runs parallel to a wall. The caller supplies its own volume.
+        /// </summary>
+        public Vector3 ResolveOverlaps(
+            Vector3 position,
+            LayerMask collisionLayers,
+            float radius,
+            float padding,
+            Transform ignoredRoot)
+        {
+            if (radius <= 0f)
+            {
+                return position;
+            }
+
+            var root = ignoredRoot != null ? ignoredRoot.root : null;
+            var clearance = radius + padding;
+            for (var iteration = 0; iteration < 4; iteration++)
+            {
+                int count;
+                bool bufferFull;
+                do
+                {
+                    count = Physics.OverlapSphereNonAlloc(
+                        position, clearance, overlappingColliders, collisionLayers, QueryTriggerInteraction.Ignore);
+                    bufferFull = count == overlappingColliders.Length;
+                    if (bufferFull)
+                    {
+                        System.Array.Resize(ref overlappingColliders, overlappingColliders.Length * 2);
+                    }
+                } while (bufferFull);
+
+                var adjusted = false;
+                for (var i = 0; i < count; i++)
+                {
+                    var obstacle = overlappingColliders[i];
+                    if (obstacle == null || obstacle.transform.root == root)
+                    {
+                        continue;
+                    }
+
+                    var separation = position - obstacle.ClosestPoint(position);
+                    var distance = separation.magnitude;
+                    if (distance <= Mathf.Epsilon || distance >= clearance)
+                    {
+                        continue;
+                    }
+
+                    position += separation * ((clearance - distance) / distance);
+                    adjusted = true;
+                }
+
+                if (!adjusted)
+                {
+                    break;
+                }
+            }
+
+            return position;
         }
 
         public static Vector3 SmoothPosition(
