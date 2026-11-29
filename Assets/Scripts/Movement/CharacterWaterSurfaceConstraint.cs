@@ -137,6 +137,16 @@ namespace Movement
                 currentVerticalVelocity,
                 waterConfig.SwimBuoyancyMaxAscentSpeed,
                 waterConfig.SwimBuoyancyAcceleration * Mathf.Max(deltaTime, 0f));
+            if (!hasReachedEntrySubmersionDepth && verticalVelocity >= 0f)
+            {
+                // A gentle fall can stop before reaching the hold depth. Continuing buoyancy
+                // here would accelerate the character out of the water and restart the entry.
+                // Hand over to the ordinary surface constraint, which settles at the target.
+                isBuoyancyEntryActive = false;
+                SetEntryControlLocked(false);
+                return false;
+            }
+
             if (hasReachedEntrySubmersionDepth
                 && verticalVelocity >= 0f
                 && heightError <= SurfaceHoldEpsilon)
