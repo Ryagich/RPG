@@ -19,6 +19,7 @@ MonoBehaviour:
   <MaximumYawAngle>k__BackingField: 60
   <MaximumUpPitchAngle>k__BackingField: 25
   <MaximumDownPitchAngle>k__BackingField: 20
+  <NeutralCameraDownPitchAngle>k__BackingField: 0
   <YawFollowSpeed>k__BackingField: 200
   <PitchFollowSpeed>k__BackingField: 130
   <LookDistance>k__BackingField: 4

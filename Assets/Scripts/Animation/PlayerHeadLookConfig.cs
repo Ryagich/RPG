@@ -24,11 +24,13 @@ namespace CharacterAnimation
         public float MaximumDownPitchAngle { get; private set; } = 22f;
 
         [field: Header("Следование за камерой")]
+        [field: SerializeField, Range(-90f, 90f), Tooltip("Camera downward pitch in degrees that produces a level gaze. Positive values compensate for a downward tilt.")]
+        public float NeutralCameraDownPitchAngle { get; private set; } = 12f;
         [field: SerializeField, Min(0f), Tooltip("Максимальная скорость поворота головы влево-вправо, в градусах в секунду. Меньшее значение создаёт заметное отставание за камерой.")]
         public float YawFollowSpeed { get; private set; } = 240f;
         [field: SerializeField, Min(0f), Tooltip("Максимальная скорость поворота головы вверх-вниз, в градусах в секунду. Настраивается отдельно от горизонтального поворота.")]
         public float PitchFollowSpeed { get; private set; } = 160f;
-        [field: SerializeField, Min(0.01f), Tooltip("Расстояние от персонажа до точки на луче камеры, куда направляется взгляд. Влияет только на направление, а не на положение камеры.")]
+        [field: SerializeField, Min(0.01f), Tooltip("Distance from the head to the look target. Does not affect the camera position.")]
         public float LookDistance { get; private set; } = 4f;
     }
 }

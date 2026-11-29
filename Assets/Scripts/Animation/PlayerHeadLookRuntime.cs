@@ -13,6 +13,8 @@ namespace CharacterAnimation
         private const float WeightEpsilon = 0.001f;
 
         private Animator animator;
+        private Avatar cachedAvatar;
+        private Transform head;
         private Camera gameplayCamera;
         private PlayerHeadLookConfig config;
         private ICharacterAnimationState animationState;
@@ -43,6 +45,19 @@ namespace CharacterAnimation
                 return;
             }
 
+            if (cachedAvatar != animator.avatar || head == null)
+            {
+                cachedAvatar = animator.avatar;
+                head = animator.GetBoneTransform(HumanBodyBones.Head);
+            }
+
+            if (head == null)
+            {
+                currentWeight = 0f;
+                animator.SetLookAtWeight(0f);
+                return;
+            }
+
             var canLook = CanApplyHeadLook();
             var targetWeight = canLook ? config.HeadWeight : 0f;
             var weightSpeed = targetWeight > currentWeight ? config.EnterWeightSpeed : config.ExitWeightSpeed;
@@ -54,9 +69,12 @@ namespace CharacterAnimation
                 return;
             }
 
-            UpdateLookDirection();
+            if (gameplayCamera != null)
+            {
+                UpdateLookDirection();
+            }
             var worldDirection = animator.transform.TransformDirection(BuildLocalDirection(currentYaw, currentPitch));
-            animator.SetLookAtPosition(animator.transform.position + worldDirection * config.LookDistance);
+            animator.SetLookAtPosition(head.position + worldDirection * config.LookDistance);
             animator.SetLookAtWeight(currentWeight, 0f, 1f, 0f, config.ClampWeight);
         }
 
@@ -84,7 +102,7 @@ namespace CharacterAnimation
                 -config.MaximumYawAngle,
                 config.MaximumYawAngle);
             var desiredPitch = Mathf.Clamp(
-                Mathf.Asin(localCameraDirection.y) * Mathf.Rad2Deg,
+                Mathf.Asin(Mathf.Clamp(localCameraDirection.y, -1f, 1f)) * Mathf.Rad2Deg + config.NeutralCameraDownPitchAngle,
                 -config.MaximumDownPitchAngle,
                 config.MaximumUpPitchAngle);
 
