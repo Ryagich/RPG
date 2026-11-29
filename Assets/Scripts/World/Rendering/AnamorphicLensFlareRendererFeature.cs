@@ -106,7 +106,7 @@ namespace World.Rendering
                 filter.SetVector(Filter, new Vector4(settings.threshold.value, settings.clamp.value, 0f, 0f));
                 Vector4 falloff = new Vector4(settings.edgeFalloff.value, settings.radialFalloff.value, 0f, 0f);
                 filter.SetVector(Falloff, falloff);
-                graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, seed, material, 0, filter),
+                graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source, seed, material, 0, filter, RenderGraphUtils.FullScreenGeometryType.ProceduralTriangle),
                     passName: "Anamorphic Bright Sources");
 
                 var streak = graph.defaultResources.blackTextureXR;
@@ -139,7 +139,7 @@ namespace World.Rendering
                             {
                                 descriptor.name = name;
                                 var next = graph.CreateTexture(descriptor);
-                                graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(input, next, material, 1, blur), passName: name);
+                                graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(input, next, material, 1, blur, RenderGraphUtils.FullScreenGeometryType.ProceduralTriangle), passName: name);
                                 input = next;
                             }
                         }
