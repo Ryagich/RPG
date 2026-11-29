@@ -25,6 +25,12 @@ namespace CharacterAnimation
         [SerializeField, Min(0.001f)] private float footLiftEnd = 0.12f;
         [SerializeField, Range(0f, 60f)] private float maximumFootRotationAngle = 25f;
 
+        [Header("Stationary foot lock")]
+        [SerializeField, Min(0f)] private float stationarySpeed = 0.05f;
+        [SerializeField, Range(0f, 1f)] private float lockMinimumContactWeight = 0.6f;
+        [SerializeField, Range(0f, 180f)] private float lockMaximumTurnAngle = 45f;
+        [SerializeField, Min(0f)] private float lockMaximumFootDistance = 0.35f;
+
         [Header("Smoothing")]
         [SerializeField, Min(0f)] private float interpolationSpeed = 18f;
         [SerializeField, Min(0f)] private float contactWeightSpeed = 16f;
@@ -48,6 +54,10 @@ namespace CharacterAnimation
         public float FootLiftStart => footLiftStart;
         public float FootLiftEnd => Mathf.Max(footLiftStart + 0.001f, footLiftEnd);
         public float MaximumFootRotationAngle => maximumFootRotationAngle;
+        public float StationarySpeed => stationarySpeed;
+        public float LockMinimumContactWeight => lockMinimumContactWeight;
+        public float LockMaximumTurnAngle => lockMaximumTurnAngle;
+        public float LockMaximumFootDistance => lockMaximumFootDistance;
         public float InterpolationSpeed => interpolationSpeed;
         public float ContactWeightSpeed => contactWeightSpeed;
         public float IkEnterSpeed => ikEnterSpeed;

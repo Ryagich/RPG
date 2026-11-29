@@ -30,6 +30,10 @@ MonoBehaviour:
   footLiftStart: 0.025
   footLiftEnd: 0.12
   maximumFootRotationAngle: 25
+  stationarySpeed: 0.05
+  lockMinimumContactWeight: 0.6
+  lockMaximumTurnAngle: 45
+  lockMaximumFootDistance: 0.35
   interpolationSpeed: 18
   contactWeightSpeed: 16
   ikEnterSpeed: 10

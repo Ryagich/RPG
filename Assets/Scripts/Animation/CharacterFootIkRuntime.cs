@@ -22,6 +22,10 @@ namespace CharacterAnimation
             public bool HasSmoothedPose;
             public Vector3 SmoothedPosition;
             public Quaternion SmoothedRotation;
+            public Transform Support;
+            public Vector3 LockedLocalPosition;
+            public Quaternion LockedLocalRotation;
+            public Quaternion LockRootRotation;
         }
 
         private struct GroundProbe
@@ -38,6 +42,7 @@ namespace CharacterAnimation
             public Quaternion Rotation;
             public float SurfaceHeight;
             public float SurfaceAngle;
+            public Transform Support;
         }
 
         private readonly RaycastHit[] hitBuffer = new RaycastHit[HitBufferSize];
@@ -49,6 +54,8 @@ namespace CharacterAnimation
         private PlayerRagdollController ragdollController;
         private FootIkConfig config;
         private float smoothedPelvisOffset;
+        private Quaternion previousRootRotation;
+        private bool hasPreviousRootRotation;
 
         private void Awake()
         {
@@ -67,6 +74,8 @@ namespace CharacterAnimation
         {
             if (!CanApplyIk())
             {
+                ReleaseFootLocks();
+                hasPreviousRootRotation = false;
                 FadeOutIk();
                 return;
             }
@@ -79,16 +88,23 @@ namespace CharacterAnimation
 
             var leftGround = TryGetGroundPose(leftAnimatedPosition, leftAnimatedRotation, rootUp);
             var rightGround = TryGetGroundPose(rightAnimatedPosition, rightAnimatedRotation, rootUp);
-            if (!RequiresTerrainCorrection(leftGround, rightGround))
-            {
-                FadeOutIk();
-                return;
-            }
-
             var leftWeight = UpdateContactWeight(leftFoot, leftAnimatedPosition, rootUp);
             var rightWeight = UpdateContactWeight(rightFoot, rightAnimatedPosition, rootUp);
-            ApplyFoot(AvatarIKGoal.LeftFoot, leftFoot, leftGround, leftWeight);
-            ApplyFoot(AvatarIKGoal.RightFoot, rightFoot, rightGround, rightWeight);
+            var rootRotation = animator.transform.rotation;
+            var turning = hasPreviousRootRotation && Quaternion.Angle(previousRootRotation, rootRotation) > 0.01f;
+            previousRootRotation = rootRotation;
+            hasPreviousRootRotation = true;
+            var stationary = Vector3.ProjectOnPlane(characterController.velocity, rootUp).magnitude <= config.StationarySpeed;
+            if (!stationary)
+            {
+                ReleaseFootLocks();
+            }
+
+            var leftLocked = UpdateFootLock(leftFoot, ref leftGround, leftAnimatedPosition, leftWeight, stationary, turning, rootRotation);
+            var rightLocked = UpdateFootLock(rightFoot, ref rightGround, rightAnimatedPosition, rightWeight, stationary, turning, rootRotation);
+            var terrainCorrection = RequiresTerrainCorrection(leftGround, rightGround);
+            ApplyFoot(AvatarIKGoal.LeftFoot, leftFoot, leftGround, terrainCorrection || leftLocked ? leftWeight : 0f);
+            ApplyFoot(AvatarIKGoal.RightFoot, rightFoot, rightGround, terrainCorrection || rightLocked ? rightWeight : 0f);
             ApplyPelvisOffset(leftAnimatedPosition, leftGround, leftFoot.IkWeight, rightAnimatedPosition, rightGround,
                 rightFoot.IkWeight, rootUp);
         }
@@ -149,7 +165,8 @@ namespace CharacterAnimation
                 Position = bestProbe.Hit.point + normal * config.FootHeight,
                 Rotation = rotation,
                 SurfaceHeight = Vector3.Dot(bestProbe.Hit.point, rootUp),
-                SurfaceAngle = Vector3.Angle(rootUp, normal)
+                SurfaceAngle = Vector3.Angle(rootUp, normal),
+                Support = bestProbe.Hit.collider.transform
             };
         }
 
@@ -218,14 +235,64 @@ namespace CharacterAnimation
 
         private bool RequiresTerrainCorrection(GroundPose leftGround, GroundPose rightGround)
         {
-            if (!leftGround.IsValid || !rightGround.IsValid)
+            return (leftGround.IsValid && leftGround.SurfaceAngle > config.FlatSurfaceAngleTolerance)
+                   || (rightGround.IsValid && rightGround.SurfaceAngle > config.FlatSurfaceAngleTolerance)
+                   || (leftGround.IsValid && rightGround.IsValid
+                       && Mathf.Abs(leftGround.SurfaceHeight - rightGround.SurfaceHeight) > config.FlatSurfaceHeightTolerance)
+                   || leftGround.IsValid != rightGround.IsValid;
+        }
+
+        private bool UpdateFootLock(FootState state, ref GroundPose pose, Vector3 animatedPosition,
+                                    float contactWeight, bool stationary, bool turning, Quaternion rootRotation)
+        {
+            if (!stationary || !pose.IsValid || contactWeight < config.LockMinimumContactWeight)
+            {
+                state.Support = null;
+                return false;
+            }
+
+            if (state.Support != null &&
+                (state.Support != pose.Support || Quaternion.Angle(state.LockRootRotation, rootRotation) > config.LockMaximumTurnAngle ||
+                 Vector3.Distance(animatedPosition, state.Support.TransformPoint(state.LockedLocalPosition)) > config.LockMaximumFootDistance))
+            {
+                state.Support = null;
+            }
+
+            if (state.Support == null && turning && pose.Support != null)
+            {
+                state.Support = pose.Support;
+                state.LockedLocalPosition = state.Support.InverseTransformPoint(pose.Position);
+                state.LockedLocalRotation = Quaternion.Inverse(state.Support.rotation) * pose.Rotation;
+                state.LockRootRotation = rootRotation;
+            }
+
+            if (state.Support == null)
             {
                 return false;
             }
 
-            return leftGround.SurfaceAngle > config.FlatSurfaceAngleTolerance
-                   || rightGround.SurfaceAngle > config.FlatSurfaceAngleTolerance
-                   || Mathf.Abs(leftGround.SurfaceHeight - rightGround.SurfaceHeight) > config.FlatSurfaceHeightTolerance;
+            pose.Position = state.Support.TransformPoint(state.LockedLocalPosition);
+            pose.Rotation = state.Support.rotation * state.LockedLocalRotation;
+            return true;
+        }
+
+        private void ReleaseFootLocks()
+        {
+            leftFoot.Support = null;
+            rightFoot.Support = null;
+        }
+
+        private void OnDisable()
+        {
+            ReleaseFootLocks();
+            hasPreviousRootRotation = false;
+            leftFoot.HasHeightBaseline = false;
+            rightFoot.HasHeightBaseline = false;
+            leftFoot.HasSmoothedPose = false;
+            rightFoot.HasSmoothedPose = false;
+            leftFoot.ContactWeight = leftFoot.IkWeight = 0f;
+            rightFoot.ContactWeight = rightFoot.IkWeight = 0f;
+            smoothedPelvisOffset = 0f;
         }
 
         private float UpdateContactWeight(FootState state, Vector3 animatedPosition, Vector3 rootUp)
