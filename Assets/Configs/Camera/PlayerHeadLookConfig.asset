@@ -16,9 +16,9 @@ MonoBehaviour:
   <ClampWeight>k__BackingField: 0.4
   <EnterWeightSpeed>k__BackingField: 8
   <ExitWeightSpeed>k__BackingField: 1
-  <MaximumYawAngle>k__BackingField: 60
-  <MaximumUpPitchAngle>k__BackingField: 25
-  <MaximumDownPitchAngle>k__BackingField: 20
+  <MaximumYawAngle>k__BackingField: 90
+  <MaximumUpPitchAngle>k__BackingField: 75
+  <MaximumDownPitchAngle>k__BackingField: 75
   <NeutralCameraDownPitchAngle>k__BackingField: 0
   <YawFollowSpeed>k__BackingField: 200
   <PitchFollowSpeed>k__BackingField: 130
