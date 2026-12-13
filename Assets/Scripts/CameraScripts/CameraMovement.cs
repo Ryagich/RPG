@@ -25,6 +25,8 @@ namespace CameraScripts
         private bool hasOrbitSeed;
         private bool isInitialized;
         private bool lookInputEnabled = true;
+        private Vector3 smoothedCollisionOffset;
+        private bool hasCollisionOffset;
 
         public CameraMovement(
             CameraConfig config,
@@ -39,6 +41,11 @@ namespace CameraScripts
             camera = cameraTransform.GetComponent<Camera>();
             this.target = target;
             this.facingTarget = facingTarget;
+        }
+
+        public void Dispose()
+        {
+            poseSolver.Dispose();
         }
 
         public void Tick(float deltaTime)
@@ -87,7 +94,29 @@ namespace CameraScripts
                 UpdateManualLook(lookInput, deltaTime);
             }
 
-            desiredPose = GetDesiredPose();
+            desiredPose = GetDesiredPose(out var orbitPosition);
+            var targetOffset = desiredPose.position - orbitPosition;
+            if (!hasCollisionOffset)
+            {
+                smoothedCollisionOffset = targetOffset;
+                hasCollisionOffset = true;
+            }
+            else
+            {
+                var blend = 1f - Mathf.Exp(-config.CollisionSmoothing * Mathf.Max(0f, deltaTime));
+                smoothedCollisionOffset = Vector3.Lerp(smoothedCollisionOffset, targetOffset, blend);
+            }
+
+            var position = poseSolver.ResolveOverlaps(orbitPosition + smoothedCollisionOffset,
+                config.CollisionLayers, GetCameraCollisionRadius(), config.CollisionPadding, target);
+            smoothedCollisionOffset = position - orbitPosition;
+            desiredPose.position = position;
+            if (lockTarget != null)
+            {
+                var pivot = GetPivotPosition();
+                desiredPose.rotation = poseSolver.GetLookRotation(
+                    GetLookPoint(pivot, GetShoulderPivotPosition(pivot) - pivot), position, desiredPose.rotation);
+            }
             return true;
         }
 
@@ -100,6 +129,7 @@ namespace CameraScripts
 
             target = t;
             isInitialized = false;
+            hasCollisionOffset = false;
         }
 
         public void SetLookInputEnabled(bool isEnabled)
@@ -189,7 +219,7 @@ namespace CameraScripts
                 return false;
             }
 
-            desiredPose = GetDesiredPose();
+            desiredPose = GetDesiredPose(out _);
             return true;
         }
 
@@ -236,19 +266,19 @@ namespace CameraScripts
             targetLockYawOffset = 0f;
             targetLockPitchOffset = 0f;
             pendingLookInput = Vector2.zero;
+            hasCollisionOffset = false;
             hasOrbitSeed = true;
             isInitialized = true;
         }
 
-        private Pose GetDesiredPose()
+        private Pose GetDesiredPose(out Vector3 orbitPosition)
         {
             var pivotPosition = GetPivotPosition();
             var desiredRotation = Quaternion.Euler(pitch, yaw, 0f);
             var shoulderPivotPosition = GetShoulderPivotPosition(pivotPosition);
             var shoulderOffset = shoulderPivotPosition - pivotPosition;
-            var desiredPosition = ResolveGameplayPosition(
-                pivotPosition,
-                shoulderPivotPosition + desiredRotation * GetCameraOffset());
+            orbitPosition = shoulderPivotPosition + desiredRotation * GetCameraOffset();
+            var desiredPosition = ResolveGameplayPosition(pivotPosition, orbitPosition);
             // In manual orbit the arm itself defines the view direction. Looking back at the
             // pivot becomes unstable as collision shortens the arm almost to zero.
             var desiredLookRotation = lockTarget == null
@@ -314,7 +344,7 @@ namespace CameraScripts
                 -config.Distance * distanceMultiplier * targetLockConfig.CameraDistanceMultiplier);
         }
 
-        private Vector3 ResolveGameplayPosition(Vector3 pivotPosition, Vector3 desiredPosition)
+        private float GetCameraCollisionRadius()
         {
             var radius = config.CollisionRadius;
             if (camera != null && !camera.orthographic)
@@ -325,6 +355,12 @@ namespace CameraScripts
                 radius = Mathf.Max(radius, Mathf.Sqrt(near * near + halfHeight * halfHeight + halfWidth * halfWidth));
             }
 
+            return radius;
+        }
+
+        private Vector3 ResolveGameplayPosition(Vector3 pivotPosition, Vector3 desiredPosition)
+        {
+            var radius = GetCameraCollisionRadius();
             // A sphere cast starting inside a wall's clearance radius reports a zero-distance
             // hit as its direction crosses the wall tangent. Start from a clear point instead,
             // then cast towards the unchanged orbit position so that transition remains gradual.

@@ -25,6 +25,7 @@ MonoBehaviour:
     m_Bits: 4294951067
   <CollisionRadius>k__BackingField: 0.25
   <CollisionPadding>k__BackingField: 0.08
+  <CollisionSmoothing>k__BackingField: 8
   <DefaultPitch>k__BackingField: 12
   <MinPitch>k__BackingField: -63
   <MaxPitch>k__BackingField: 88

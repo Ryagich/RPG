@@ -6,12 +6,52 @@ namespace CameraScripts
     /// Shared low-level camera pose math. Individual camera modes own target selection while this
     /// class owns look rotation, damping and obstacle resolution.
     /// </summary>
-    internal sealed class CameraPoseSolver
+    internal sealed class CameraPoseSolver : System.IDisposable
     {
         private const int MaxCollisionHits = 16;
 
         private RaycastHit[] collisionHits = new RaycastHit[MaxCollisionHits];
         private Collider[] overlappingColliders = new Collider[MaxCollisionHits];
+        private SphereCollider penetrationProbe;
+
+        public void Dispose()
+        {
+            if (penetrationProbe != null)
+            {
+                CoreUtilsDestroy(penetrationProbe.gameObject);
+                penetrationProbe = null;
+            }
+        }
+
+        private static void CoreUtilsDestroy(Object value)
+        {
+            if (Application.isPlaying) Object.Destroy(value);
+            else Object.DestroyImmediate(value);
+        }
+
+        private bool TryGetPenetration(Collider obstacle, Vector3 position, float radius,
+            out Vector3 direction, out float distance)
+        {
+            if (penetrationProbe == null)
+            {
+                var probeObject = new GameObject("Camera Collision Probe") { hideFlags = HideFlags.HideAndDontSave };
+                penetrationProbe = probeObject.AddComponent<SphereCollider>();
+                penetrationProbe.isTrigger = true;
+                penetrationProbe.enabled = false;
+            }
+
+            penetrationProbe.radius = Mathf.Max(radius, 0.0001f);
+            penetrationProbe.enabled = true;
+            try
+            {
+                return Physics.ComputePenetration(penetrationProbe, position, Quaternion.identity,
+                    obstacle, obstacle.transform.position, obstacle.transform.rotation, out direction, out distance);
+            }
+            finally
+            {
+                penetrationProbe.enabled = false;
+            }
+        }
 
         public Quaternion GetLookRotation(Vector3 lookPoint, Vector3 cameraPosition, Quaternion fallbackRotation)
         {
@@ -88,8 +128,7 @@ namespace CameraScripts
                 // the arm against a wall on the opposite side of the player.
                 if (collisionRadius > 0f && hit.distance <= Mathf.Epsilon)
                 {
-                    var awayFromSurface = pivotPosition - hit.collider.ClosestPoint(pivotPosition);
-                    if (awayFromSurface.sqrMagnitude > Mathf.Epsilon &&
+                    if (TryGetPenetration(hit.collider, pivotPosition, collisionRadius, out var awayFromSurface, out _) &&
                         Vector3.Dot(awayFromSurface, direction) >= 0f)
                     {
                         continue;
@@ -151,8 +190,8 @@ namespace CameraScripts
 
                     if (hit.distance <= Mathf.Epsilon)
                     {
-                        var separation = position - hit.collider.ClosestPoint(position);
-                        if (separation.sqrMagnitude > Mathf.Epsilon && Vector3.Dot(separation, direction) >= 0f)
+                        if (TryGetPenetration(hit.collider, position, radius, out var separation, out _) &&
+                            Vector3.Dot(separation, direction) >= 0f)
                         {
                             continue;
                         }
@@ -217,14 +256,12 @@ namespace CameraScripts
                         continue;
                     }
 
-                    var separation = position - obstacle.ClosestPoint(position);
-                    var distance = separation.magnitude;
-                    if (distance <= Mathf.Epsilon || distance >= clearance)
+                    if (!TryGetPenetration(obstacle, position, clearance, out var direction, out var distance))
                     {
                         continue;
                     }
 
-                    position += separation * ((clearance - distance) / distance);
+                    position += direction * distance;
                     adjusted = true;
                 }
 

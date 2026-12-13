@@ -38,6 +38,9 @@ namespace CameraScripts
         [field: SerializeField, Min(0f), Tooltip("Отступ камеры от обнаруженного препятствия, чтобы она не касалась поверхности.")]
         public float CollisionPadding { get; private set; } = 0.08f;
 
+        [field: SerializeField, Min(0.01f), Tooltip("Speed of smoothing camera position adjustments caused by obstacles.")]
+        public float CollisionSmoothing { get; private set; } = 8f;
+
         [field: Space]
         [field: Header("Gameplay Orbit")]
         [field: SerializeField, Tooltip("Начальный вертикальный угол камеры в градусах при её первом создании.")]

@@ -61,6 +61,8 @@ namespace CameraScripts
         public void Dispose()
         {
             disposables.Dispose();
+            cameraMovement.Dispose();
+            cameraMovementInPlace.Dispose();
         }
 
         public void Tick()

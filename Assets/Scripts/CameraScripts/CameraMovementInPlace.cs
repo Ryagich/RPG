@@ -37,6 +37,11 @@ namespace CameraScripts
             returnTransitionArc = new CameraTransitionArc(playerCharacterController);
         }
 
+        public void Dispose()
+        {
+            poseSolver.Dispose();
+        }
+
         public void Tick(float t)
         {
             if (!framingAnchor)
