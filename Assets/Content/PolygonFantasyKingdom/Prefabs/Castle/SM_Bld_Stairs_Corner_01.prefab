@@ -94,4 +94,4 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300000, guid: 9dee3fe82d3490647a1b54980de0ab35, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 0f5862443f329be42b01441cb5392ce0, type: 3}
