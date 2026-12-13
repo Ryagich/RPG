@@ -20,7 +20,9 @@ namespace StateMachine.Graph.Editor
         private const float OverlayPanelWidth = 320f;
         private static readonly Vector2 NodeSize = new(320f, 220f);
 
-        private StateMachineGraph currentGraph;
+        [SerializeField] private StateMachineGraph rootGraph;
+        [SerializeField] private StateMachineGraph currentGraph;
+        [SerializeField] private List<StateMachineSubgraphState> graphPath = new();
         private string statesFolderPath;
         private string transitionsFolderPath;
         private readonly Dictionary<Node, Rect> nodeRects = new();
@@ -31,18 +33,22 @@ namespace StateMachine.Graph.Editor
 
         private bool isSelectingTargetNode;
         private readonly GraphEditorOverlayPanelState controlsPanel = new();
+        private Vector2 controlsScrollPosition;
+        private float controlsContentHeight;
         private bool graphStructureDirty = true;
         private bool graphValidationDirty = true;
         private IReadOnlyList<GraphEditorValidationIssue> cachedGraphValidationIssues;
         private Transition pendingTransition;
+        private StateMachineExitState pendingExit;
         private Node sourceNodeForSelection;
         private Node activeConnectionNode;
         private GraphEditorTheme theme;
         private StateMachineNodeInspector nodeInspector;
 
-        private RetainedGraphCanvas<Node, Transition> toolkitCanvas;
-        private DelegatingRetainedGraphCanvasAdapter<Node, Transition> canvasAdapter;
+        private RetainedGraphCanvas<Node, UnityEngine.Object> toolkitCanvas;
+        private DelegatingRetainedGraphCanvasAdapter<Node, UnityEngine.Object> canvasAdapter;
         private IMGUIContainer toolkitControls;
+        private ScrollView breadcrumbBar;
 
         private GraphEditorTheme Theme => theme ??= new GraphEditorTheme(() => useLightTheme);
         private StateMachineNodeInspector NodeInspector => nodeInspector ??= new StateMachineNodeInspector(this);
@@ -56,7 +62,7 @@ namespace StateMachine.Graph.Editor
         private void CreateGUI()
         {
             canvasAdapter = CreateCanvasAdapter();
-            toolkitCanvas = new RetainedGraphCanvas<Node, Transition>(
+            toolkitCanvas = new RetainedGraphCanvas<Node, UnityEngine.Object>(
                 canvasAdapter,
                 canvasAdapter,
                 canvasAdapter,
@@ -71,6 +77,8 @@ namespace StateMachine.Graph.Editor
                 WindowBackgroundColor,
                 DrawToolkitControls);
 
+            BuildBreadcrumbBar();
+
             UpdateControlsInputWidth();
             toolkitCanvas.RebuildNow();
         }
@@ -81,17 +89,21 @@ namespace StateMachine.Graph.Editor
             transitionsFolderPath = GraphEditorPreferences.LoadFolder(TransitionsPathKey, "Assets/Transitions");
             useLightTheme = GraphEditorPreferences.LoadTheme(ThemeKey);
             GraphEditorAssetChangeTracker.AssetsChanged += HandleTrackedAssetsChanged;
+            Undo.undoRedoPerformed += HandleUndoRedo;
+            RestoreGraphPath();
         }
 
         private void OnDisable()
         {
             GraphEditorAssetChangeTracker.AssetsChanged -= HandleTrackedAssetsChanged;
+            Undo.undoRedoPerformed -= HandleUndoRedo;
             theme?.Dispose();
             theme = null;
             nodeInspector = null;
             toolkitCanvas = null;
             canvasAdapter = null;
             toolkitControls = null;
+            breadcrumbBar = null;
         }
 
         private void HandleTrackedAssetsChanged(IReadOnlyCollection<string> changedAssetPaths)
@@ -101,6 +113,17 @@ namespace StateMachine.Graph.Editor
                 return;
             }
 
+            StateMachineGraph previousGraph = currentGraph;
+            RestoreGraphPath();
+            if (previousGraph != currentGraph)
+            {
+                StateMachineGraph restoredGraph = currentGraph;
+                currentGraph = previousGraph;
+                SwitchGraph(restoredGraph);
+                return;
+            }
+
+            UpdateBreadcrumbBar();
             InvalidateConnectionRouteCache();
             graphValidationDirty = true;
             bool graphAssetChanged = currentGraph != null &&
@@ -110,6 +133,12 @@ namespace StateMachine.Graph.Editor
 
         private bool HasRelevantAssetChange(IReadOnlyCollection<string> changedAssetPaths)
         {
+            if (changedAssetPaths != null && graphPath.Any(subgraph => subgraph != null &&
+                    changedAssetPaths.Contains(AssetDatabase.GetAssetPath(subgraph))))
+                return true;
+            if (rootGraph != null && changedAssetPaths != null &&
+                changedAssetPaths.Contains(AssetDatabase.GetAssetPath(rootGraph)))
+                return true;
             return GraphEditorAssetChangeFilter.HasRelevantChange(
                 changedAssetPaths,
                 currentGraph != null ? AssetDatabase.GetAssetPath(currentGraph) : null,
@@ -153,9 +182,9 @@ namespace StateMachine.Graph.Editor
                 rebuild);
         }
 
-        private DelegatingRetainedGraphCanvasAdapter<Node, Transition> CreateCanvasAdapter()
+        private DelegatingRetainedGraphCanvasAdapter<Node, UnityEngine.Object> CreateCanvasAdapter()
         {
-            return new DelegatingRetainedGraphCanvasAdapter<Node, Transition>(
+            return new DelegatingRetainedGraphCanvasAdapter<Node, UnityEngine.Object>(
                 "Create or load a state machine graph.",
                 NodeSize,
                 () => currentGraph != null,
@@ -218,7 +247,7 @@ namespace StateMachine.Graph.Editor
             return currentGraph?.Nodes ?? Enumerable.Empty<Node>();
         }
 
-        IEnumerable<RetainedGraphConnection<Node, Transition>>
+        IEnumerable<RetainedGraphConnection<Node, UnityEngine.Object>>
             GetRetainedGraphConnections()
         {
             if (currentGraph == null)
@@ -228,27 +257,38 @@ namespace StateMachine.Graph.Editor
 
             foreach (Node sourceNode in currentGraph.Nodes)
             {
-                foreach (RetainedGraphConnection<Node, Transition> connection in GetRetainedGraphConnectionsFrom(sourceNode))
+                foreach (RetainedGraphConnection<Node, UnityEngine.Object> connection in GetRetainedGraphConnectionsFrom(sourceNode))
                 {
                     yield return connection;
                 }
             }
         }
 
-        IEnumerable<RetainedGraphConnection<Node, Transition>> GetRetainedGraphConnectionsFrom(Node sourceNode)
+        IEnumerable<RetainedGraphConnection<Node, UnityEngine.Object>> GetRetainedGraphConnectionsFrom(Node sourceNode)
         {
             if (sourceNode?.State == null)
             {
                 yield break;
             }
 
+            if (sourceNode.State is StateMachineSubgraphState subgraph)
+            {
+                foreach (StateMachineExitState exit in StateGraphStructureOperations.GetExits(subgraph))
+                {
+                    if (exit.TargetState != null && stateToNodeLookup.TryGetValue(exit.TargetState, out Node target))
+                        yield return new RetainedGraphConnection<Node, UnityEngine.Object>(sourceNode, target, exit);
+                }
+                yield break;
+            }
+
+            if (sourceNode.State is StateMachineExitState) yield break;
             EnsureCollections(sourceNode.State);
             foreach (Transition transition in sourceNode.State.Transitions)
             {
                 if (transition?.TargetState != null &&
                     stateToNodeLookup.TryGetValue(transition.TargetState, out Node targetNode))
                 {
-                    yield return new RetainedGraphConnection<Node, Transition>(sourceNode, targetNode, transition);
+                    yield return new RetainedGraphConnection<Node, UnityEngine.Object>(sourceNode, targetNode, transition);
                 }
             }
         }
@@ -310,14 +350,24 @@ namespace StateMachine.Graph.Editor
 
         bool TrySelectRetainedTarget(Node node)
         {
-            if (!isSelectingTargetNode || pendingTransition == null ||
+            if (!isSelectingTargetNode || (pendingTransition == null && pendingExit == null) ||
                 node == null || node == sourceNodeForSelection || node.State == null)
             {
                 return false;
             }
 
-            pendingTransition.TargetState = node.State;
-            MarkDirty(pendingTransition);
+            if (pendingExit != null)
+            {
+                GraphEditorAssetService.MarkDirty(pendingExit, "Set subgraph exit target");
+                pendingExit.SetTargetState(node.State);
+                MarkDirty(pendingExit);
+            }
+            else
+            {
+                GraphEditorAssetService.MarkDirty(pendingTransition, "Set transition target");
+                pendingTransition.TargetState = node.State;
+                MarkDirty(pendingTransition);
+            }
             toolkitCanvas?.RebuildConnectionsGradually();
             CancelTargetSelection(false);
             return true;
@@ -335,7 +385,7 @@ namespace StateMachine.Graph.Editor
 
         void DrawRetainedConnection(
             Painter2D painter,
-            Transition transition,
+            UnityEngine.Object transition,
             Node sourceNode,
             Node targetNode,
             Rect sourceRect,
@@ -363,9 +413,8 @@ namespace StateMachine.Graph.Editor
             const float spacing = 6f;
             const float padding = 10f;
             const float collapsedToggleLeftOffset = 6f;
-            float panelHeight = Mathf.Max(120f, position.height);
-            float panelY = position.height - panelHeight;
-            Rect panelRect = new Rect(0f, panelY, OverlayPanelWidth, panelHeight);
+            float panelHeight = Mathf.Max(120f, position.height - BreadcrumbHeight);
+            Rect panelRect = new Rect(0f, 0f, OverlayPanelWidth, panelHeight);
 
             Rect toggleRect = controlsPanel.GetToggleRect(
                 panelRect,
@@ -388,8 +437,12 @@ namespace StateMachine.Graph.Editor
 
             EditorGUI.DrawRect(panelRect, PanelBackgroundColor);
             GUI.Box(panelRect, GUIContent.none, HelpBoxStyle);
-            GUILayout.BeginArea(panelRect, GUIContent.none, HelpBoxStyle);
-            float contentWidth = OverlayPanelWidth - padding * 2f;
+            Rect scrollView = new Rect(0f, 0f, panelRect.width, panelRect.height);
+            Rect scrollContent = new Rect(0f, 0f, panelRect.width - 16f,
+                Mathf.Max(panelRect.height, controlsContentHeight));
+            controlsScrollPosition = GUI.BeginScrollView(scrollView, controlsScrollPosition, scrollContent);
+            GUILayout.BeginArea(scrollContent);
+            float contentWidth = scrollContent.width - padding * 2f;
 
             EditorGUI.LabelField(new Rect(padding, padding, contentWidth, 18f), "States Folder Path:");
             y += 18f;
@@ -456,6 +509,21 @@ namespace StateMachine.Graph.Editor
             y += buttonHeight + spacing;
 
             EditorGUI.BeginDisabledGroup(currentGraph == null);
+            if (DrawButton(new Rect(padding, y, contentWidth, buttonHeight), "New Subgraph"))
+            {
+                CreateNewSubgraph();
+            }
+            EditorGUI.EndDisabledGroup();
+            y += buttonHeight + spacing;
+
+            if (graphPath.Count > 0)
+            {
+                if (DrawButton(new Rect(padding, y, contentWidth, buttonHeight), "Back"))
+                    NavigateToDepth(graphPath.Count - 1);
+                y += buttonHeight + spacing;
+            }
+
+            EditorGUI.BeginDisabledGroup(currentGraph == null);
             if (DrawButton(new Rect(padding, y, contentWidth, buttonHeight), "Bring Nodes Into View"))
             {
                 BringNodesIntoView();
@@ -499,9 +567,12 @@ namespace StateMachine.Graph.Editor
                 }
 
                 GUI.backgroundColor = previousColor;
+                y += buttonHeight + spacing;
             }
 
             GUILayout.EndArea();
+            GUI.EndScrollView();
+            controlsContentHeight = y + padding;
 
             if (DrawButton(toggleRect, "<"))
             {
@@ -552,20 +623,17 @@ namespace StateMachine.Graph.Editor
 
         private void CreateNewGraph()
         {
-            currentGraph = StateMachineGraphEditorCommands.CreateGraph();
-            RefreshToolkitCanvas(true);
+            SetRootGraph(StateMachineGraphEditorCommands.CreateGraph());
         }
 
         private void LoadGraph()
         {
-            if (!GraphEditorAssetService.TryLoadAsset("Load State Machine Graph", out currentGraph))
+            if (!GraphEditorAssetService.TryLoadAsset("Load State Machine Graph", out StateMachineGraph loadedGraph))
             {
                 return;
             }
 
-            EnsureGraphNodes();
-            graphStructureDirty = true;
-            RefreshToolkitCanvas(true);
+            SetRootGraph(loadedGraph);
         }
 
         private void CreateNewState()
@@ -640,6 +708,19 @@ namespace StateMachine.Graph.Editor
         private void DrawNodeWindow(Node node)
         {
             EditorGUI.BeginDisabledGroup(isSelectingTargetNode);
+
+            if (node.State is StateMachineSubgraphState subgraph)
+            {
+                DrawSubgraphNode(node, subgraph);
+                EditorGUI.EndDisabledGroup();
+                return;
+            }
+            if (node.State is StateMachineExitState exit)
+            {
+                DrawExitNode(exit);
+                EditorGUI.EndDisabledGroup();
+                return;
+            }
 
             if (!expandedNodes.Contains(node))
             {
@@ -769,6 +850,17 @@ namespace StateMachine.Graph.Editor
 
         private void DeleteNode(Node node, bool exitGui = true)
         {
+            if (node?.State is StateMachineExitState exit)
+            {
+                DeleteSubgraphExit(exit, exitGui);
+                return;
+            }
+            if (node?.State is StateMachineSubgraphState subgraph)
+            {
+                DeleteSubgraphNode(node, subgraph, exitGui);
+                return;
+            }
+
             expandedNodes.Remove(node);
             bool shouldDeleteStateAsset = node.State != null &&
                                           EditorUtility.DisplayDialog(
@@ -804,7 +896,8 @@ namespace StateMachine.Graph.Editor
             StateGraphReferenceOperations.RemoveIncomingReferences(currentGraph, state);
 
             if ((sourceNodeForSelection != null && sourceNodeForSelection.State == state) ||
-                (pendingTransition != null && pendingTransition.TargetState == state))
+                (pendingTransition != null && pendingTransition.TargetState == state) ||
+                (pendingExit != null && pendingExit.TargetState == state))
             {
                 CancelTargetSelection();
             }
@@ -822,6 +915,11 @@ namespace StateMachine.Graph.Editor
 
         bool IStateMachineNodeInspectorHost.TryAssignState(Node node, State state)
         {
+            if (state is StateMachineSubgraphState || state is StateMachineExitState)
+            {
+                EditorUtility.DisplayDialog("Invalid State", "Create subgraphs and exits using the graph editor controls.", "OK");
+                return false;
+            }
             if (state != null && currentGraph.Nodes.Exists(candidate => candidate != node && candidate.State == state))
             {
                 EditorUtility.DisplayDialog(
@@ -832,6 +930,7 @@ namespace StateMachine.Graph.Editor
             }
 
             ReplaceStateReferences(node.State, state);
+            GraphEditorAssetService.MarkDirty(currentGraph, "Assign state");
             node.State = state;
             MarkDirty(currentGraph);
             RefreshToolkitCanvas(true);
@@ -842,6 +941,7 @@ namespace StateMachine.Graph.Editor
 
         void IStateMachineNodeInspectorHost.NotifyTransitionTargetChanged(Transition transition)
         {
+            graphValidationDirty = true;
             InvalidateConnectionRouteCache();
             toolkitCanvas?.RebuildConnectionsGradually();
         }
@@ -850,6 +950,7 @@ namespace StateMachine.Graph.Editor
         {
             isSelectingTargetNode = true;
             pendingTransition = transition;
+            pendingExit = null;
             sourceNodeForSelection = sourceNode;
             RefreshToolkitCanvas();
         }
@@ -906,6 +1007,7 @@ namespace StateMachine.Graph.Editor
                 return;
             }
 
+            GraphEditorAssetService.MarkDirty(currentGraph, "Set start state");
             currentGraph.Nodes.RemoveAt(index);
             currentGraph.Nodes.Insert(0, node);
             MarkDirty(currentGraph);
@@ -940,6 +1042,8 @@ namespace StateMachine.Graph.Editor
             }
 
             string prefix = IsStartNode(node) ? "[Start] " : string.Empty;
+            if (node.State is StateMachineSubgraphState) prefix += "[Subgraph] ";
+            if (node.State is StateMachineExitState) prefix += "[Exit] ";
             string stateName = string.IsNullOrWhiteSpace(node.State.Name)
                 ? node.State.name
                 : node.State.Name;
@@ -950,6 +1054,7 @@ namespace StateMachine.Graph.Editor
         {
             isSelectingTargetNode = false;
             pendingTransition = null;
+            pendingExit = null;
             sourceNodeForSelection = null;
 
             if (repaint)
@@ -992,7 +1097,9 @@ namespace StateMachine.Graph.Editor
         {
             if (graphValidationDirty || cachedGraphValidationIssues == null)
             {
-                cachedGraphValidationIssues = StateMachineGraphValidator.Validate(currentGraph);
+                StateMachineGraph parent = graphPath.Count == 0 ? null :
+                    graphPath.Count == 1 ? rootGraph : graphPath[graphPath.Count - 2].Graph;
+                cachedGraphValidationIssues = StateMachineGraphValidator.Validate(currentGraph, parent);
                 graphValidationDirty = false;
             }
 

@@ -78,7 +78,8 @@ namespace EditorTools
             return false;
         }
 
-        public static string CreateAsset<TAsset>(TAsset asset, string folderPath, string fileName, string undoLabel)
+        public static string CreateAsset<TAsset>(TAsset asset, string folderPath, string fileName, string undoLabel,
+            bool registerCreationUndo = true)
             where TAsset : Object
         {
             if (asset == null)
@@ -88,7 +89,10 @@ namespace EditorTools
 
             string assetPath = AssetDatabase.GenerateUniqueAssetPath(Path.Combine(folderPath, fileName));
             asset.name = Path.GetFileNameWithoutExtension(assetPath);
-            Undo.RegisterCreatedObjectUndo(asset, undoLabel);
+            if (registerCreationUndo)
+            {
+                Undo.RegisterCreatedObjectUndo(asset, undoLabel);
+            }
             AssetDatabase.CreateAsset(asset, assetPath);
             AssetDatabase.SaveAssets();
             EditorGUIUtility.PingObject(asset);

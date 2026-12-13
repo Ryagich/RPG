@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EditorTools;
 using StateMachine.Graph.Model;
+using UnityEditor;
 
 namespace StateMachine.Graph.Editor
 {
@@ -51,6 +52,37 @@ namespace StateMachine.Graph.Editor
         public static bool CanDeleteTransitionAsset(Transition transition) =>
             transition != null && StateGraphTransitionReferenceIndex.CountReferencesOutside(null, transition) == 0;
 
+        /// <summary>Protect an embedded exit from references owned outside its graph.</summary>
+        public static bool HasExternalReferences(StateMachineGraph graph, State target)
+        {
+            var localStates = new HashSet<State>(graph.Nodes.Where(node => node?.State != null).Select(node => node.State));
+            var localTransitions = new HashSet<Transition>(localStates
+                .Where(state => state is not StateMachineSubgraphState && state is not StateMachineExitState)
+                .SelectMany(state => state.Transitions ?? new List<Transition>())
+                .Where(transition => transition != null));
+            var localExits = new HashSet<StateMachineExitState>(localStates.OfType<StateMachineSubgraphState>()
+                .SelectMany(StateGraphStructureOperations.GetExits));
+
+            foreach (string guid in AssetDatabase.FindAssets("t:Transition"))
+            {
+                foreach (Transition transition in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)).OfType<Transition>())
+                    if (transition.TargetState == target && !localTransitions.Contains(transition)) return true;
+            }
+
+            foreach (string guid in AssetDatabase.FindAssets("t:State"))
+            {
+                foreach (State state in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(guid)).OfType<State>())
+                {
+                    if (state is StateMachineExitState exit && exit.TargetState == target && !localExits.Contains(exit))
+                        return true;
+                    if (!localStates.Contains(state) && state.Transitions != null && state.Transitions.Any(
+                            transition => transition != null && transition.TargetState == target))
+                        return true;
+                }
+            }
+            return false;
+        }
+
         private static void UpdateIncomingReferences(
             StateMachineGraph graph,
             State oldState,
@@ -70,13 +102,25 @@ namespace StateMachine.Graph.Editor
                     continue;
                 }
 
+                if (state is StateMachineSubgraphState subgraph)
+                {
+                    foreach (StateMachineExitState exit in StateGraphStructureOperations.GetExits(subgraph))
+                    {
+                        if (exit.TargetState != oldState) continue;
+                        GraphEditorAssetService.MarkDirty(exit, undoLabel);
+                        exit.SetTargetState(newState);
+                    }
+                    continue;
+                }
+
+                if (state is StateMachineExitState) continue;
                 EnsureTransitions(state);
                 foreach (Transition transition in state.Transitions)
                 {
                     if (transition != null && transition.TargetState == oldState)
                     {
-                        transition.TargetState = newState;
                         GraphEditorAssetService.MarkDirty(transition, undoLabel);
+                        transition.TargetState = newState;
                     }
                 }
             }

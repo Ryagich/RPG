@@ -10,6 +10,9 @@ namespace StateMachine.Graph
     {
         public List<Node> Nodes = new();
 
-        public State GetEntryState() => Nodes.FirstOrDefault(node => node?.State != null)?.State;
+        // Exits are created when an outer connection is added, possibly before the
+        // subgraph has any executable states. They must never become its entry.
+        public State GetEntryState() => Nodes?.FirstOrDefault(node =>
+            node?.State != null && node.State is not StateMachineExitState)?.State;
     }
 }

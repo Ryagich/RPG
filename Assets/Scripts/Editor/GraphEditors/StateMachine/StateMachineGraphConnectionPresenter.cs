@@ -14,8 +14,8 @@ namespace StateMachine.Graph.Editor
     /// </summary>
     internal sealed class StateMachineGraphConnectionPresenter
     {
-        private readonly Dictionary<Transition, CachedConnectionTangents> retainedConnectionTangentsCache = new();
-        private readonly GraphEditorConnectionAnchorRegistry<Transition> transitionPickerAnchors = new();
+        private readonly Dictionary<UnityEngine.Object, CachedConnectionTangents> retainedConnectionTangentsCache = new();
+        private readonly GraphEditorConnectionAnchorRegistry<UnityEngine.Object> transitionPickerAnchors = new();
         private readonly List<Rect> obstacleRects = new();
         private int layoutVersion;
 
@@ -25,20 +25,27 @@ namespace StateMachine.Graph.Editor
             InvalidateRoutes();
         }
 
-        public bool RecordTransitionPicker(Transition transition, Rect pickerRect) =>
+        public bool RecordTransitionPicker(UnityEngine.Object transition, Rect pickerRect) =>
             transitionPickerAnchors.Record(transition, pickerRect);
 
         public bool ClearTransitionPickers(State state)
         {
-            if (state?.Transitions == null)
+            if (state == null)
             {
                 return false;
             }
 
             bool changed = false;
-            foreach (Transition transition in state.Transitions)
+            if (state.Transitions != null)
             {
-                changed |= transitionPickerAnchors.Remove(transition);
+                foreach (Transition transition in state.Transitions)
+                    changed |= transitionPickerAnchors.Remove(transition);
+            }
+
+            if (state is StateMachineSubgraphState subgraph)
+            {
+                foreach (StateMachineExitState exit in StateGraphStructureOperations.GetExits(subgraph))
+                    changed |= transitionPickerAnchors.Remove(exit);
             }
 
             return changed;
@@ -52,7 +59,7 @@ namespace StateMachine.Graph.Editor
 
         public void DrawRetainedConnection(
             Painter2D painter,
-            Transition transition,
+            UnityEngine.Object transition,
             Node sourceNode,
             Node targetNode,
             Rect sourceRect,
@@ -76,7 +83,7 @@ namespace StateMachine.Graph.Editor
         }
 
         private (Vector2 StartTangent, Vector2 EndTangent) GetOrBuildRetainedTangents(
-            Transition transition,
+            UnityEngine.Object transition,
             Vector2 startPosition,
             Vector2 endPosition,
             Rect sourceRect,
