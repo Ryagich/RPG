@@ -12,11 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f6711126d7ff7843b629afea503c1cd, type: 3}
   m_Name: NpcCombatConfig
   m_EditorClassIdentifier: Assembly-CSharp::NPC.NpcCombatConfig
+  <TargetSwitchDistanceRatio>k__BackingField: 0.75
   <EnemyScanInterval>k__BackingField: 0.25
   <TreatFactionlessTargetsAsHostile>k__BackingField: 1
   <ApproachStoppingDistance>k__BackingField: 1.6
   <LastKnownReachedDistance>k__BackingField: 1.2
   <LookAtLastKnownDuration>k__BackingField: 2
+  <SearchAdditionalPoints>k__BackingField: 2
+  <SearchPointRadius>k__BackingField: 2.5
+  <SearchLookAngle>k__BackingField: 55
+  <DefensiveReactionRange>k__BackingField: 3
+  <DefensiveReactionCooldown>k__BackingField: 2
+  <CombatAlertDuration>k__BackingField: 2
+  <QueueRepositionDelay>k__BackingField: 1
   <AttackRequestInterval>k__BackingField: 0.8
   <TargetSearchRadius>k__BackingField: 18
   <AttackStateTimeout>k__BackingField: 3
@@ -49,6 +57,10 @@ MonoBehaviour:
   <WaitMinDuration>k__BackingField: 0.35
   <WaitMaxDuration>k__BackingField: 0.85
   <KeepDistanceMinDuration>k__BackingField: 1.8
+  <KeepDistanceUnsuccessfulRetreatTimeout>k__BackingField: 1.5
+  <KeepDistanceRetreatRequiredGain>k__BackingField: 0.45
+  <KeepDistanceMinRetreatSpeed>k__BackingField: 0.1
+  <KeepDistanceRetreatRetryDelay>k__BackingField: 3
   <KeepDistanceMaxDuration>k__BackingField: 3.4
   <KeepDistanceMinRange>k__BackingField: 2.7
   <KeepDistanceMaxRange>k__BackingField: 4.3

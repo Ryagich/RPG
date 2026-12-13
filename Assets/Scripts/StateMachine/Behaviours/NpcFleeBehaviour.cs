@@ -51,7 +51,6 @@ namespace StateMachine.Behaviours
                 return;
             }
 
-            combat.RefreshTargetVisibility();
             if (!combat.HasFleeDestination && !combat.TrySelectFleeDestination())
             {
                 nav.Stop();

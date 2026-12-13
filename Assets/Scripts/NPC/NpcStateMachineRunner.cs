@@ -153,7 +153,16 @@ namespace NPC
                 return;
             }
 
-            stateMachine?.Tick(Time.deltaTime);
+            combatService?.RefreshTargetVisibility();
+            combatService?.BeginStateMachineTick();
+            try
+            {
+                stateMachine?.Tick(Time.deltaTime);
+            }
+            finally
+            {
+                combatService?.EndStateMachineTick();
+            }
             UpdateRuntimeDebugInfo();
         }
 

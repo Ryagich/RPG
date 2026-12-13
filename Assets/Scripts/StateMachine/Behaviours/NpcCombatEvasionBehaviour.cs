@@ -10,6 +10,7 @@ namespace StateMachine.Behaviours
     {
         public override void Enter(StateMachineContext context)
         {
+            context?.GetService<NpcCombatService>()?.ConsumeDefensiveReaction();
             var nav = context?.GetService<NpcNavMeshController>();
             nav?.SetFacingLocked(true);
             nav?.Stop();
@@ -40,7 +41,6 @@ namespace StateMachine.Behaviours
             }
 
             var combat = context.GetService<NpcCombatService>();
-            combat?.RefreshTargetVisibility();
 
             context.TryGetValue<float>(NpcCombatStateKeys.EvasionElapsed, out var elapsed);
             elapsed += context.DeltaTime;

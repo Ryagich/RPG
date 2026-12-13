@@ -13,45 +13,23 @@ MonoBehaviour:
   m_Name: NpcBaseStateMachineGraph
   m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.StateMachineGraph
   Nodes:
-  - Position: {x: 160, y: -180}
+  - Position: {x: 198.66669, y: 203.4286}
     State: {fileID: 11400000, guid: c31c40382af2aea48bb99df39ca1330d, type: 2}
-  - Position: {x: 160, y: 180}
+  - Position: {x: 571.5671, y: 204.29442}
     State: {fileID: 11400000, guid: c85cb7d2e06c4c04eaf222688dcf9148, type: 2}
-  - Position: {x: 520, y: 80}
+  - Position: {x: 199.99994, y: 502.4762}
     State: {fileID: 11400000, guid: 328dc76384874ae4e92393d7ea256a8a, type: 2}
-  - Position: {x: 860, y: 80}
+  - Position: {x: 1329.3851, y: 934.74426}
     State: {fileID: 11400000, guid: 556cd0d5a617d1345ad4b0df3a59e757, type: 2}
-  - Position: {x: 1200, y: 80}
+  - Position: {x: 956.85767, y: 180.06215}
     State: {fileID: 11400000, guid: ec54e462080fce5448fed716aa7f287f, type: 2}
-  - Position: {x: 860, y: 330}
+  - Position: {x: 952.5238, y: 936.8601}
     State: {fileID: 11400000, guid: 0a7108d9d41668648a5ed6f17cda9d7e, type: 2}
-  - Position: {x: 520, y: 330}
+  - Position: {x: 578.00024, y: 939.69147}
     State: {fileID: 11400000, guid: 413246e9c5ad21449bd917f3be8d5579, type: 2}
-  - Position: {x: 520, y: -180}
-    State: {fileID: 11400000, guid: b501f515a4bdd0f43aae8f75b345d1f8, type: 2}
-  - Position: {x: 860, y: -180}
-    State: {fileID: 11400000, guid: 2125528491b751541accea1b52275751, type: 2}
-  - Position: {x: 1200, y: -180}
-    State: {fileID: 11400000, guid: 76bf9dc91015cbb4382712bb17b8e560, type: 2}
-  - Position: {x: 1540, y: -180}
-    State: {fileID: 11400000, guid: 62cb861badd2ceb429f178491017c037, type: 2}
-  - Position: {x: 1200, y: -420}
-    State: {fileID: 11400000, guid: df97e9e02e16aac4b88dd6f6b6bd10c8, type: 2}
-  - Position: {x: 520, y: -420}
-    State: {fileID: 11400000, guid: 0693328ba8804e14992a9a7e61d6f89e, type: 2}
-  - Position: {x: 860, y: -420}
-    State: {fileID: 11400000, guid: aebe7c3617a51c04ab37fbaa3a2a2fb7, type: 2}
-  - Position: {x: 1540, y: -420}
-    State: {fileID: 11400000, guid: 9d0820a0a50513148b952d452fb34340, type: 2}
-  - Position: {x: 160, y: -420}
-    State: {fileID: 11400000, guid: d83d2c3b3c44b2d4486bc8d6baced3ae, type: 2}
-  - Position: {x: 1200, y: -650}
-    State: {fileID: 11400000, guid: 3e10c7a98288b6b47bb1295362b00954, type: 2}
-  - Position: {x: 860, y: -650}
-    State: {fileID: 11400000, guid: ab5b6c186f3d6ab4fa0e989888b883a8, type: 2}
-  - Position: {x: 520, y: -650}
-    State: {fileID: 11400000, guid: af2dc4ba3cac463b9b74e64cd2656dd0, type: 2}
-  - Position: {x: 160, y: 520}
+  - Position: {x: 1340.0393, y: 186.93002}
+    State: {fileID: 11400000, guid: 1396ebed350f5754ca6c4f69d6799ba8, type: 2}
+  - Position: {x: 199.619, y: 942.8573}
     State: {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a001, type: 2}
-  - Position: {x: 520, y: 520}
+  - Position: {x: 1798.5944, y: 665.8112}
     State: {fileID: 11400000, guid: 94aa9052ae6dee2488fbe3ac33c300e8, type: 2}

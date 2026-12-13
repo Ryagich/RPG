@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fc8357afc1c04cc2a9757f75bb103a1c, type: 3}
   m_Name: Bandit Raider CombatProfile
   m_EditorClassIdentifier: Assembly-CSharp::NPC.NpcCombatProfile
-  <Aggression>k__BackingField: 0.55
-  <Caution>k__BackingField: 0.6
+  <Aggression>k__BackingField: 0.82
+  <Caution>k__BackingField: 0.3
   <Unpredictability>k__BackingField: 0.8
-  <DistancePreference>k__BackingField: 0.72
+  <DistancePreference>k__BackingField: 0.3
   <PressureResponse>k__BackingField: 0.68
   <DamageCautionResponse>k__BackingField: 0.78
   <LowStaminaCautionResponse>k__BackingField: 0.72

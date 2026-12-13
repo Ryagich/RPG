@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf29600a98724efea7cca5403fff2012, type: 3}
+  m_Name: NpcCombatAlertState
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.State
+  <Name>k__BackingField: 
+  Behaviours:
+  - {fileID: 11400000, guid: 17f93031883c4dc4a8f14510f6955ccd, type: 2}
+  Transitions:
+  - {fileID: 11400000, guid: 875c2309cc4be074fb88c92dd070ad4d, type: 2}
+  - {fileID: 11400000, guid: 010f33b4219481f46a9db918f3b9d581, type: 2}
+  - {fileID: 11400000, guid: a88cd23f4b1821f4b8a43d1cb0a8c5a1, type: 2}
+  - {fileID: 11400000, guid: 8dad4e5e56c66e64085a8b1a4df125af, type: 2}
+  - {fileID: 11400000, guid: 77b803be8f2c4b998d502b7e81cd1205, type: 2}

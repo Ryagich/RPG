@@ -10,7 +10,7 @@ namespace StateMachine.Behaviours
     {
         public override void Enter(StateMachineContext context)
         {
-            RememberEngagementOrigin(context);
+            NpcCombatEntryBehaviour.RememberOrigin(context);
             context?.GetService<NpcNavMeshController>()?.SetFacingLocked(true);
             context?.GetService<NpcItemInterest>()?.Clear();
             context?.GetService<NpcCombatService>()?.TryPrepareWeapon();
@@ -19,7 +19,6 @@ namespace StateMachine.Behaviours
             context?.SetValue(NpcCombatStateKeys.ApproachBurstBlockObserved, false);
             MoveToTarget(context);
         }
-
         public override void Logic(StateMachineContext context)
         {
             MoveToTarget(context);
@@ -40,7 +39,6 @@ namespace StateMachine.Behaviours
                 return;
             }
 
-            combat.RefreshTargetVisibility();
             var nav = context.GetService<NpcNavMeshController>();
             var config = context.GetService<NpcCombatConfig>();
             if (nav == null)
@@ -149,16 +147,5 @@ namespace StateMachine.Behaviours
             return false;
         }
 
-        private static void RememberEngagementOrigin(StateMachineContext context)
-        {
-            if (context?.Owner == null
-             || context.TryGetValue<Vector3>(NpcCombatStateKeys.EngagementOriginPosition, out _))
-            {
-                return;
-            }
-
-            context.SetValue(NpcCombatStateKeys.EngagementOriginPosition, context.Owner.transform.position);
-            context.SetValue(NpcCombatStateKeys.EngagementOriginRotation, context.Owner.transform.rotation);
-        }
     }
 }

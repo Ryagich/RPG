@@ -3,6 +3,11 @@ namespace NPC
     public static class NpcCombatStateKeys
     {
         public const string LastKnownLookTimer = "NpcCombat.LastKnownLookTimer";
+        public const string LastKnownLookCompleted = "NpcCombat.LastKnownLookCompleted";
+        public const string SearchSession = "NpcCombat.SearchSession";
+        public const string CombatAlertTimer = "NpcCombat.AlertTimer";
+        public const string CombatAlertRotation = "NpcCombat.AlertRotation";
+        public const string QueueRepositionTimer = "NpcCombat.QueueRepositionTimer";
         public const string FleeDecisionTimer = "NpcCombat.FleeDecisionTimer";
         public const string FleeLookTimer = "NpcCombat.FleeLookTimer";
         public const string FleeLookingBack = "NpcCombat.FleeLookingBack";

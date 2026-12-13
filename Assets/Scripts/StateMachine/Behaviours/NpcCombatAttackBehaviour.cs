@@ -35,7 +35,6 @@ namespace StateMachine.Behaviours
                 return;
             }
 
-            combat.RefreshTargetVisibility();
             combat.FaceTarget();
 
             context.TryGetValue<float>(NpcCombatStateKeys.AttackElapsed, out var elapsed);

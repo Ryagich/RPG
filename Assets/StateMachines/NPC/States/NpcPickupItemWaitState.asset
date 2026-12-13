@@ -12,15 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf29600a98724efea7cca5403fff2012, type: 3}
   m_Name: NpcPickupItemWaitState
   m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.State
-  <Name>k__BackingField:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
+  <Name>k__BackingField: 
   Behaviours:
   - {fileID: 11400000, guid: 5d6300b9173c70742b3bb31188f86647, type: 2}
   - {fileID: 11400000, guid: 23aeb90e3157a324e85e045107e2887f, type: 2}
@@ -28,12 +20,9 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d80909d90496c7d409b9353319b0c1a3, type: 2}
   - {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a005, type: 2}
   - {fileID: 11400000, guid: 4f72b9b6c189b2a41b34f7596e85e735, type: 2}
-  - {fileID: 11400000, guid: 8977765ece18c784e9db343b54a2ab1d, type: 2}
+  - {fileID: 11400000, guid: a3caa8ea8193b4f48a5ed524b036e284, type: 2}
   - {fileID: 11400000, guid: 0712aee5e0ea6a24aadfa3dc9ac191c2, type: 2}
   - {fileID: 11400000, guid: 65aaeaa42f11a8c45b5d49d8f5578234, type: 2}
   - {fileID: 11400000, guid: 6790d13ca02bcea479d1a5eedc61071d, type: 2}
   - {fileID: 11400000, guid: a3f7785af4590fe4ea1fc0011e5e4bdc, type: 2}
   - {fileID: 11400000, guid: 0cb0ab2988ad8cf42a0eceae4ee1c3d8, type: 2}
-  references:
-    version: 2
-    RefIds: []

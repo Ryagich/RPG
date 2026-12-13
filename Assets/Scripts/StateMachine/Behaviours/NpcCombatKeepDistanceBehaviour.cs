@@ -40,8 +40,14 @@ namespace StateMachine.Behaviours
                 return;
             }
 
-            combat.RefreshTargetVisibility();
             combat.FaceTarget();
+
+            if (combat.ShouldStopUnsuccessfulRetreat(context.DeltaTime))
+            {
+                nav.Stop();
+                context.SetValue(NpcCombatStateKeys.CombatMoveCompleted, true);
+                return;
+            }
 
             if (combat.ShouldEvadeWhileKeepingDistance())
             {

@@ -12,25 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf29600a98724efea7cca5403fff2012, type: 3}
   m_Name: NpcCombatKeepDistanceState
   m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.State
-  <Name>k__BackingField:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
+  <Name>k__BackingField: 
   Behaviours:
   - {fileID: 11400000, guid: 7cc6e01a26e9484408fe74dbdd9a72ce, type: 2}
   Transitions:
-  - {fileID: 11400000, guid: d80909d90496c7d409b9353319b0c1a3, type: 2}
-  - {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a005, type: 2}
-  - {fileID: 11400000, guid: e4974eee96b84b34f9cb73759fc58e01, type: 2}
-  - {fileID: 11400000, guid: 2f170b752402ae6459dd1198d56e465a, type: 2}
-  - {fileID: 11400000, guid: 81389e22eaf942b4bab67bfe2fee7415, type: 2}
+  - {fileID: 11400000, guid: 875c2309cc4be074fb88c92dd070ad4d, type: 2}
+  - {fileID: 11400000, guid: 010f33b4219481f46a9db918f3b9d581, type: 2}
+  - {fileID: 11400000, guid: a88cd23f4b1821f4b8a43d1cb0a8c5a1, type: 2}
+  - {fileID: 11400000, guid: 976733f7eaf83e34589138b3ad32cd44, type: 2}
+  - {fileID: 11400000, guid: dd9f02962e7c45769d462194127f299f, type: 2}
+  - {fileID: 11400000, guid: 694d10f69c9228249b6c55f882fc6376, type: 2}
   - {fileID: 11400000, guid: fa4faefaf710ad945b4f2c9ad1ddcf4a, type: 2}
-  - {fileID: 11400000, guid: 3218fb9a25a0c8f4297dd5b668f60815, type: 2}
-  references:
-    version: 2
-    RefIds: []
+  - {fileID: 11400000, guid: e14a6c998e51ea04ba56b7e292e9ae3e, type: 2}

@@ -12,23 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf29600a98724efea7cca5403fff2012, type: 3}
   m_Name: NpcFleeState
   m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.State
-  <Name>k__BackingField:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
+  <Name>k__BackingField: 
   Behaviours:
   - {fileID: 11400000, guid: 5d6300b9173c70742b3bb31188f86647, type: 2}
   - {fileID: 11400000, guid: 83515c2dc93ec5f4ba266eb18e09605b, type: 2}
   Transitions:
   - {fileID: 11400000, guid: d80909d90496c7d409b9353319b0c1a3, type: 2}
   - {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a005, type: 2}
-  - {fileID: 11400000, guid: 6a8a0822cbea3644cab97bbbd18f65e4, type: 2}
+  - {fileID: 11400000, guid: 07b300e35a52a634d8c8b497a477d4f7, type: 2}
   - {fileID: 11400000, guid: 81cb598294e97ba4788b66b41f8fdc56, type: 2}
-  references:
-    version: 2
-    RefIds: []

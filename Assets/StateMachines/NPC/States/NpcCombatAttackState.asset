@@ -12,23 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cf29600a98724efea7cca5403fff2012, type: 3}
   m_Name: NpcCombatAttackState
   m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.State
-  <Name>k__BackingField:
-    m_TableReference:
-      m_TableCollectionName: 
-    m_TableEntryReference:
-      m_KeyId: 0
-      m_Key: 
-    m_FallbackState: 0
-    m_WaitForCompletion: 0
-    m_LocalVariables: []
+  <Name>k__BackingField: 
   Behaviours:
   - {fileID: 11400000, guid: 1c491123c8d5db944a5abc679b9074f1, type: 2}
   Transitions:
-  - {fileID: 11400000, guid: d80909d90496c7d409b9353319b0c1a3, type: 2}
-  - {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a005, type: 2}
-  - {fileID: 11400000, guid: 0850d6e5c117e154a8dd1af15ca83237, type: 2}
+  - {fileID: 11400000, guid: 875c2309cc4be074fb88c92dd070ad4d, type: 2}
+  - {fileID: 11400000, guid: 010f33b4219481f46a9db918f3b9d581, type: 2}
+  - {fileID: 11400000, guid: a88cd23f4b1821f4b8a43d1cb0a8c5a1, type: 2}
   - {fileID: 11400000, guid: 976733f7eaf83e34589138b3ad32cd44, type: 2}
   - {fileID: 11400000, guid: 2defa4a2f368d6344811bc898049bec9, type: 2}
-  references:
-    version: 2
-    RefIds: []

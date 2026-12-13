@@ -48,7 +48,7 @@ namespace NPC
                 return false;
             }
 
-            if (combatService != null && combatService.HasThreat)
+            if (combatService != null && (combatService.HasThreat || combatService.IsReturningAfterCombat))
             {
                 return false;
             }

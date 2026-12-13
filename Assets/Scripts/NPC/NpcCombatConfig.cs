@@ -5,6 +5,8 @@ namespace NPC
     [CreateAssetMenu(fileName = "NpcCombatConfig", menuName = "configs/NPC/NpcCombatConfig")]
     public sealed class NpcCombatConfig : ScriptableObject
     {
+        [field: Tooltip("Новая видимая цель должна быть ближе текущей во столько раз, чтобы NPC сменил противника при обычном поиске или оповещении союзника.")]
+        [field: SerializeField, Range(0.1f, 1f)] public float TargetSwitchDistanceRatio { get; private set; } = 0.75f;
         [field: Tooltip("Интервал поиска врага. Как часто NPC заново проверяет видимые цели; меньшее значение быстрее реагирует, но требует больше вычислений.")]
         [field: SerializeField, Min(0.05f)] public float EnemyScanInterval { get; private set; } = 0.25f;
         [field: Tooltip("Считать ли враждебными цели без фракции. Включайте, если нейтральный или не настроенный объект должен быть целью для NPC.")]
@@ -15,6 +17,20 @@ namespace NPC
         [field: SerializeField, Min(0f)] public float LastKnownReachedDistance { get; private set; } = 1.2f;
         [field: Tooltip("Длительность осмотра последней известной позиции. После истечения времени и без новой цели NPC возвращается к прежнему занятию.")]
         [field: SerializeField, Min(0f)] public float LookAtLastKnownDuration { get; private set; } = 2f;
+        [field: Tooltip("Количество дополнительных точек осмотра вокруг последней позиции цели.")]
+        [field: SerializeField, Range(0, 2)] public int SearchAdditionalPoints { get; private set; } = 2;
+        [field: Tooltip("Радиус дополнительных точек поиска.")]
+        [field: SerializeField, Min(0.5f)] public float SearchPointRadius { get; private set; } = 2.5f;
+        [field: Tooltip("Угол осмотра по сторонам во время поиска.")]
+        [field: SerializeField, Range(0f, 90f)] public float SearchLookAngle { get; private set; } = 55f;
+        [field: Tooltip("Максимальная дистанция защитной реакции на удар противника.")]
+        [field: SerializeField, Min(0f)] public float DefensiveReactionRange { get; private set; } = 3f;
+        [field: Tooltip("Пауза между защитными реакциями на атаку.")]
+        [field: SerializeField, Min(0f)] public float DefensiveReactionCooldown { get; private set; } = 2f;
+        [field: Tooltip("Время настороженного осмотра после неудачного поиска.")]
+        [field: SerializeField, Min(0f)] public float CombatAlertDuration { get; private set; } = 2f;
+        [field: Tooltip("Пауза между перемещениями бойца, ожидающего свободное место у цели.")]
+        [field: SerializeField, Min(0f)] public float QueueRepositionDelay { get; private set; } = 1f;
         [field: Tooltip("Минимальная пауза между запросами атаки. Защищает аниматор от спама команд и задаёт темп серии ударов.")]
         [field: SerializeField, Min(0f)] public float AttackRequestInterval { get; private set; } = 0.8f;
         [field: Tooltip("Радиус поиска кандидатов на цель. За его пределами NPC не начинает новое обнаружение противника.")]
@@ -91,6 +107,14 @@ namespace NPC
         [field: Header("Удержание дистанции")]
         [field: Tooltip("Минимальная длительность выжидательного поведения. В это время NPC держит удобную дистанцию вместо немедленной атаки.")]
         [field: SerializeField, Min(0f)] public float KeepDistanceMinDuration { get; private set; } = 1.8f;
+        [field: Tooltip("Сколько секунд NPC может отступать без заметного увеличения дистанции до противника.")]
+        [field: SerializeField, Min(0.1f)] public float KeepDistanceUnsuccessfulRetreatTimeout { get; private set; } = 1.5f;
+        [field: Tooltip("Увеличение дистанции, которое считается успешным отходом и сбрасывает таймер.")]
+        [field: SerializeField, Min(0.01f)] public float KeepDistanceRetreatRequiredGain { get; private set; } = 0.45f;
+        [field: Tooltip("Минимальная скорость движения от противника для учёта неудачного отступления.")]
+        [field: SerializeField, Min(0f)] public float KeepDistanceMinRetreatSpeed { get; private set; } = 0.1f;
+        [field: Tooltip("Пауза перед повторным выбором удержания дистанции после неудачного отступления.")]
+        [field: SerializeField, Min(0f)] public float KeepDistanceRetreatRetryDelay { get; private set; } = 3f;
         [field: Tooltip("Максимальная длительность выжидательного поведения. Должна быть не меньше минимальной; фактическое значение выбирается случайно между ними.")]
         [field: SerializeField, Min(0f)] public float KeepDistanceMaxDuration { get; private set; } = 3.4f;
         [field: Tooltip("Нижняя граница желаемой дистанции при выжидании. Если цель ближе, NPC будет искать позицию дальше или сбоку.")]

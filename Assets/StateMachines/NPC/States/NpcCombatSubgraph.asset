@@ -1,0 +1,236 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-6617568904732400245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToNpcFleeState
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: c31c40382af2aea48bb99df39ca1330d, type: 2}
+--- !u!114 &-5634648846321105755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c47722f9be47fdb6ef15bd167bc2f5, type: 3}
+  m_Name: EntryToHitReaction
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.Transition
+  Type: 1
+  <Conditions>k__BackingField:
+  - {fileID: 11400000, guid: 4eaddeaee60bbc849bf743e42d867ee2, type: 2}
+  <ActionOnTransitions>k__BackingField: []
+  TargetState: {fileID: 8011015398405884678}
+--- !u!114 &-4827984999904731045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf29600a98724efea7cca5403fff2012, type: 3}
+  m_Name: NpcCombatEntry
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.State
+  <Name>k__BackingField: 
+  Behaviours:
+  - {fileID: 11400000, guid: 337474c00041b234c90abcac7b925bd8, type: 2}
+  Transitions:
+  - {fileID: 2079917364362374784}
+  - {fileID: -5634648846321105755}
+  - {fileID: 411573918438561952}
+  - {fileID: 3732384612549802583}
+  - {fileID: 610580075200900901}
+--- !u!114 &-3338367544453982968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToNpcDeathState
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: 94aa9052ae6dee2488fbe3ac33c300e8, type: 2}
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8419fb028310c0c4480d98942e59ca7b, type: 3}
+  m_Name: NpcCombatSubgraph
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineSubgraphState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  graph: {fileID: 8945276329586828981}
+--- !u!114 &411573918438561952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c47722f9be47fdb6ef15bd167bc2f5, type: 3}
+  m_Name: EntryToTargetDown
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.Transition
+  Type: 1
+  <Conditions>k__BackingField:
+  - {fileID: 11400000, guid: fb064453a5d98fb44aa3d3a549d1cca5, type: 2}
+  <ActionOnTransitions>k__BackingField: []
+  TargetState: {fileID: 11400000, guid: 3e10c7a98288b6b47bb1295362b00954, type: 2}
+--- !u!114 &610580075200900901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c47722f9be47fdb6ef15bd167bc2f5, type: 3}
+  m_Name: EntryToApproach
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.Transition
+  Type: 1
+  <Conditions>k__BackingField: []
+  <ActionOnTransitions>k__BackingField: []
+  TargetState: {fileID: 11400000, guid: b501f515a4bdd0f43aae8f75b345d1f8, type: 2}
+--- !u!114 &2079917364362374784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c47722f9be47fdb6ef15bd167bc2f5, type: 3}
+  m_Name: EntryToDeath
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.Transition
+  Type: 1
+  <Conditions>k__BackingField:
+  - {fileID: 11400000, guid: f221f85a6a7ebf94fbd1a9e7b65a803e, type: 2}
+  <ActionOnTransitions>k__BackingField: []
+  TargetState: {fileID: -3338367544453982968}
+--- !u!114 &3732384612549802583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12c47722f9be47fdb6ef15bd167bc2f5, type: 3}
+  m_Name: EntryToSearch
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.Transition
+  Type: 1
+  <Conditions>k__BackingField:
+  - {fileID: 11400000, guid: b3660c4b67bdc18408c68c61094c1980, type: 2}
+  <ActionOnTransitions>k__BackingField: []
+  TargetState: {fileID: 11400000, guid: ab5b6c186f3d6ab4fa0e989888b883a8, type: 2}
+--- !u!114 &6565355230015695457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToNpcIdleState
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: c85cb7d2e06c4c04eaf222688dcf9148, type: 2}
+--- !u!114 &8011015398405884678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToNpcHitReactionState
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a001, type: 2}
+--- !u!114 &8945276329586828981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e51cf6d2156b404e856ac42d1612062a, type: 3}
+  m_Name: Graph
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.StateMachineGraph
+  Nodes:
+  - Position: {x: 136.8744, y: 42.995667}
+    State: {fileID: -4827984999904731045}
+  - Position: {x: 547.57574, y: 743.06055}
+    State: {fileID: 11400000, guid: b501f515a4bdd0f43aae8f75b345d1f8, type: 2}
+  - Position: {x: 1790.9088, y: 217.30304}
+    State: {fileID: 11400000, guid: 2125528491b751541accea1b52275751, type: 2}
+  - Position: {x: 942.9697, y: 90.78787}
+    State: {fileID: 11400000, guid: 76bf9dc91015cbb4382712bb17b8e560, type: 2}
+  - Position: {x: 1767.6665, y: 719.2727}
+    State: {fileID: 11400000, guid: 62cb861badd2ceb429f178491017c037, type: 2}
+  - Position: {x: 1363.727, y: 90.48482}
+    State: {fileID: 11400000, guid: df97e9e02e16aac4b88dd6f6b6bd10c8, type: 2}
+  - Position: {x: 563.6363, y: 387.7576}
+    State: {fileID: 11400000, guid: 0693328ba8804e14992a9a7e61d6f89e, type: 2}
+  - Position: {x: 1358.7876, y: 507.7576}
+    State: {fileID: 11400000, guid: aebe7c3617a51c04ab37fbaa3a2a2fb7, type: 2}
+  - Position: {x: 1345.9999, y: 902.30304}
+    State: {fileID: 11400000, guid: 9d0820a0a50513148b952d452fb34340, type: 2}
+  - Position: {x: 125.09953, y: 376.4156}
+    State: {fileID: 11400000, guid: d83d2c3b3c44b2d4486bc8d6baced3ae, type: 2}
+  - Position: {x: 932.3635, y: 656.0908}
+    State: {fileID: 11400000, guid: 3e10c7a98288b6b47bb1295362b00954, type: 2}
+  - Position: {x: 570.3029, y: 45.939396}
+    State: {fileID: 11400000, guid: ab5b6c186f3d6ab4fa0e989888b883a8, type: 2}
+  - Position: {x: 118.52813, y: 736.0692}
+    State: {fileID: 11400000, guid: af2dc4ba3cac463b9b74e64cd2656dd0, type: 2}
+  - Position: {x: 1535.394, y: 1285.0736}
+    State: {fileID: -3338367544453982968}
+  - Position: {x: 822.2119, y: 1287.1643}
+    State: {fileID: 8011015398405884678}
+  - Position: {x: 1176.5409, y: 1288.0304}
+    State: {fileID: -6617568904732400245}
+  - Position: {x: 458.3808, y: 1288.6362}
+    State: {fileID: 6565355230015695457}
+  - Position: {x: 936.6666, y: 986.6666}
+    State: {fileID: 11400000, guid: 6bf21d9a986649f18e91af4e5bc0c7e8, type: 2}

@@ -24,6 +24,8 @@ namespace NPC
         IReadOnlyCollection<NpcCombatService> Services { get; }
         void Register(NpcCombatService service);
         void Unregister(NpcCombatService service);
+        int ParticipantsVersion { get; }
+        void NotifyParticipantsChanged();
         bool IsTargetHostileToReceiver(TargetLockTarget potentialHostile, CharacterDamageReceiver receiver);
         NpcCombatService FindByReceiver(CharacterDamageReceiver receiver);
     }
@@ -31,6 +33,8 @@ namespace NPC
     public sealed class NpcCombatRegistry : INpcCombatRegistry
     {
         private readonly HashSet<NpcCombatService> services = new();
+        public int ParticipantsVersion { get; private set; }
+        public void NotifyParticipantsChanged() => ParticipantsVersion++;
 
         public IReadOnlyCollection<NpcCombatService> Services => services;
 
@@ -38,7 +42,7 @@ namespace NPC
         {
             if (service != null)
             {
-                services.Add(service);
+                if (services.Add(service)) NotifyParticipantsChanged();
             }
         }
 
@@ -46,7 +50,7 @@ namespace NPC
         {
             if (service != null)
             {
-                services.Remove(service);
+                if (services.Remove(service)) NotifyParticipantsChanged();
             }
         }
 
@@ -105,9 +109,16 @@ namespace NPC
         private float recentDamageTaken;
         private float recentDamageDealt;
         private float spacingRetreatCooldown;
+        private float unsuccessfulRetreatCooldown;
+        private readonly NpcRetreatProgress keepDistanceRetreatProgress = new();
+        private TargetLockTarget retreatProgressTarget;
         private int consecutiveSpacingRetreats;
         private float approachBurstCooldown;
         private int consecutiveAttackDecisions;
+        private TargetLockTarget observedAttacker;
+        private bool observedAttackActive;
+        private bool defensiveReactionRequested;
+        private float defensiveReactionCooldown;
         private int keepDistanceOrbitSide;
         private KeepDistanceRangeResponse keepDistanceRangeResponse;
         private TargetLockTarget keepDistanceRangeResponseTarget;
@@ -121,6 +132,11 @@ namespace NPC
         private Vector3 previousTargetPosition;
         private bool hasPreviousTargetPosition;
         private float targetRetreatSpeed;
+        private bool participantSnapshotScope;
+        private int participantSnapshotVersion = -1;
+        private TargetLockTarget participantSnapshotTarget;
+        private int participantSnapshotRank;
+        private int participantSnapshotCount;
 
         private enum KeepDistanceRangeResponse
         {
@@ -200,6 +216,10 @@ namespace NPC
         public bool HasAnyWeaponAvailable => HasWeaponReady
                                              || inventory?.Items.Any(item => item?.ItemStack?.ItemConfig?.ItemType == ItemType.Weapon) == true;
         public bool HasThreat => HasCombatTarget || HasLastKnownTargetPosition;
+        public bool DefensiveReactionRequested => defensiveReactionRequested;
+        public void ConsumeDefensiveReaction() => defensiveReactionRequested = false;
+        public bool IsReturningAfterCombat { get; private set; }
+        public void SetReturningAfterCombat(bool value) => IsReturningAfterCombat = value;
         public bool ShouldFlee => HasCombatTarget && IsTargetVisible && !HasAnyWeaponAvailable;
         public bool ShouldFleeFromDamageThreat => hasPendingDamageFleeRequest && HasThreat && !HasAnyWeaponAvailable;
         public bool IsTargetTooClose => HasCombatTarget && ownerTransform != null
@@ -216,6 +236,7 @@ namespace NPC
             ownerScope = ownerTransform != null ? ownerTransform.GetComponent<NpcLifetimeScope>() : null;
             combatRegistry.Register(this);
 
+            inventory?.Changed?.Subscribe(_ => combatRegistry.NotifyParticipantsChanged()).AddTo(disposables);
             damagedSubscriber.Subscribe(OnCharacterDamaged).AddTo(disposables);
         }
 
@@ -251,12 +272,15 @@ namespace NPC
 
         public void ClearTarget()
         {
+            if (CurrentTarget != null) combatRegistry?.NotifyParticipantsChanged();
             CurrentTarget = null;
             initialCircleEvaluatedTarget = null;
             hasPendingDamageFleeRequest = false;
             consecutiveAttackDecisions = 0;
             ResetKeepDistanceRangeResponse();
             ResetTargetMotion();
+            unsuccessfulRetreatCooldown = 0f;
+            retreatProgressTarget = null;
             HasLastKnownTargetPosition = false;
             LastKnownTargetPosition = default;
             ClearFleeDestination();
@@ -686,7 +710,10 @@ namespace NPC
             recentDamageTaken = Mathf.MoveTowards(recentDamageTaken, 0f, Mathf.Max(0.01f, recentDamageTaken) * decay);
             recentDamageDealt = Mathf.MoveTowards(recentDamageDealt, 0f, Mathf.Max(0.01f, recentDamageDealt) * decay);
             spacingRetreatCooldown = Mathf.Max(0f, spacingRetreatCooldown - Time.deltaTime);
+            unsuccessfulRetreatCooldown = Mathf.Max(0f, unsuccessfulRetreatCooldown - Time.deltaTime);
             approachBurstCooldown = Mathf.Max(0f, approachBurstCooldown - Time.deltaTime);
+            defensiveReactionCooldown = Mathf.Max(0f, defensiveReactionCooldown - Time.deltaTime);
+            UpdateDefensiveReaction();
             TickTargetMotion();
 
             if (HasCombatTarget && ownerTransform != null
@@ -694,6 +721,43 @@ namespace NPC
             {
                 consecutiveSpacingRetreats = 0;
             }
+        }
+
+        private void UpdateDefensiveReaction()
+        {
+            if (!HasCombatTarget || !IsTargetVisible || ownerTransform == null)
+            {
+                observedAttacker = null;
+                observedAttackActive = false;
+                defensiveReactionRequested = false;
+                return;
+            }
+
+            var target = CurrentTarget;
+            var scope = target.GetComponentInParent<LifetimeScope>();
+            var attacking = scope != null && scope.Container != null &&
+                ((scope.Container.TryResolve<Inventory.PlayerWeaponInHandController>(out var playerWeapon) && playerWeapon.IsAttackAnimationActive) ||
+                 (scope.Container.TryResolve<NpcWeaponInHandController>(out var npcWeapon) && npcWeapon.IsAttackInProgress));
+            if (!attacking)
+            {
+                observedAttacker = target;
+                observedAttackActive = false;
+                defensiveReactionRequested = false;
+                return;
+            }
+            if (observedAttacker == target && observedAttackActive) return;
+            observedAttacker = target;
+            observedAttackActive = true;
+            defensiveReactionRequested = false;
+            var toOwner = ownerTransform.position - target.transform.position;
+            toOwner.y = 0f;
+            var range = combatConfig != null ? combatConfig.DefensiveReactionRange : 3f;
+            if (defensiveReactionCooldown > 0f || !CanUseSpacingEvasion() || toOwner.sqrMagnitude > range * range ||
+                Vector3.Dot(target.transform.forward, toOwner.normalized) <= 0f) return;
+            var chance = Mathf.Clamp01(0.15f + GetSituationalCaution() * 0.35f + GetProfileValue(profile => profile.DodgePreference, 0.55f) * 0.35f);
+            if (UnityEngine.Random.value >= chance) return;
+            defensiveReactionRequested = true;
+            defensiveReactionCooldown = combatConfig != null ? combatConfig.DefensiveReactionCooldown : 2f;
         }
 
         private void TickTargetMotion()
@@ -852,7 +916,7 @@ namespace NPC
         private bool CanUseSpacingRetreat()
         {
             var maxRetreats = Mathf.Max(1, combatConfig != null ? combatConfig.MaxConsecutiveSpacingRetreats : 1);
-            return spacingRetreatCooldown <= 0f && consecutiveSpacingRetreats < maxRetreats;
+            return unsuccessfulRetreatCooldown <= 0f && spacingRetreatCooldown <= 0f && consecutiveSpacingRetreats < maxRetreats;
         }
 
         private bool CanUseSpacingEvasion()
@@ -965,7 +1029,7 @@ namespace NPC
             var waitWeight = ScaleWeight(
                 combatConfig != null ? combatConfig.PostAttackWaitWeight : 0.12f,
                 (0.35f + caution * 1.35f + (1f - aggression) * 0.25f) * variationBoost);
-            var keepDistanceWeight = ScaleWeight(
+            var keepDistanceWeight = unsuccessfulRetreatCooldown > 0f ? 0f : ScaleWeight(
                 combatConfig != null ? combatConfig.PostAttackKeepDistanceWeight : 0.18f,
                 (0.4f + caution * 1.55f + GetProfileValue(profile => profile.DistancePreference, 0.5f)) * variationBoost);
             var totalWeight = attackWeight + strafeWeight + evasionWeight + backstepWeight + circleWeight + waitWeight + keepDistanceWeight;
@@ -981,9 +1045,10 @@ namespace NPC
             }
 
             roll -= attackWeight;
-            if (roll < strafeWeight && TrySelectCombatManeuverDestination(NpcCombatManeuverKind.Strafe))
+            if (roll < strafeWeight)
             {
-                return FinalizePostAttackDecision(NpcCombatDecision.Maneuver);
+                return FinalizePostAttackDecision(TrySelectCombatManeuverDestination(NpcCombatManeuverKind.Strafe)
+                    ? NpcCombatDecision.Maneuver : SelectPostAttackFallback(canAttackNow));
             }
 
             roll -= strafeWeight;
@@ -993,10 +1058,14 @@ namespace NPC
             }
 
             roll -= evasionWeight;
-            if (roll < backstepWeight && TrySelectCombatManeuverDestination(NpcCombatManeuverKind.Backstep))
+            if (roll < backstepWeight)
             {
-                RegisterSpacingRetreat();
-                return FinalizePostAttackDecision(NpcCombatDecision.Maneuver);
+                if (TrySelectCombatManeuverDestination(NpcCombatManeuverKind.Backstep))
+                {
+                    RegisterSpacingRetreat();
+                    return FinalizePostAttackDecision(NpcCombatDecision.Maneuver);
+                }
+                return FinalizePostAttackDecision(SelectPostAttackFallback(canAttackNow));
             }
 
             roll -= backstepWeight;
@@ -1006,15 +1075,19 @@ namespace NPC
             }
 
             roll -= waitWeight;
-            if (roll < keepDistanceWeight && TrySelectKeepDistanceDestination())
+            if (roll < keepDistanceWeight)
             {
-                return FinalizePostAttackDecision(NpcCombatDecision.KeepDistance);
+                return FinalizePostAttackDecision(TrySelectKeepDistanceDestination()
+                    ? NpcCombatDecision.KeepDistance : SelectPostAttackFallback(canAttackNow));
             }
 
-            return FinalizePostAttackDecision(TrySelectCombatManeuverDestination(NpcCombatManeuverKind.Circle)
-                ? NpcCombatDecision.Circle
-                : canAttackNow ? NpcCombatDecision.Attack : NpcCombatDecision.Approach);
+            return FinalizePostAttackDecision(SelectPostAttackFallback(canAttackNow));
         }
+
+        private NpcCombatDecision SelectPostAttackFallback(bool canAttackNow) =>
+            TrySelectCombatManeuverDestination(NpcCombatManeuverKind.Circle)
+                ? NpcCombatDecision.Circle
+                : canAttackNow ? NpcCombatDecision.Attack : NpcCombatDecision.Approach;
 
         private bool IsWithinPostAttackTacticalRange()
         {
@@ -1061,6 +1134,12 @@ namespace NPC
             {
                 RememberPersonalEnemy(target);
             }
+
+            if (HasCombatTarget && IsNonLethalSessionTarget(CurrentTarget) && target != CurrentTarget)
+                return;
+
+            if (!ShouldSwitchToVisibleTarget(target))
+                return;
 
             SetTarget(target);
         }
@@ -1257,12 +1336,46 @@ namespace NPC
         {
             keepDistanceOrbitSide = UnityEngine.Random.value < 0.5f ? -1 : 1;
             ResetKeepDistanceRangeResponse();
+            retreatProgressTarget = HasCombatTarget && ownerTransform != null ? CurrentTarget : null;
+            if (retreatProgressTarget != null)
+                keepDistanceRetreatProgress.Reset(ownerTransform.position, retreatProgressTarget.transform.position);
         }
 
         public void EndKeepDistanceOrbit()
         {
             keepDistanceOrbitSide = 0;
+            retreatProgressTarget = null;
             ResetKeepDistanceRangeResponse();
+        }
+
+        public bool ShouldStopUnsuccessfulRetreat(float deltaTime)
+        {
+            if (ownerTransform == null || !HasCombatTarget)
+                return false;
+
+            if (retreatProgressTarget != CurrentTarget)
+            {
+                retreatProgressTarget = CurrentTarget;
+                keepDistanceRetreatProgress.Reset(ownerTransform.position, CurrentTarget.transform.position);
+                return false;
+            }
+
+            var away = ownerTransform.position - CurrentTarget.transform.position;
+            var destinationDirection = CombatMoveDestination - ownerTransform.position;
+            away.y = destinationDirection.y = 0f;
+            var requiredGain = combatConfig != null ? combatConfig.KeepDistanceRetreatRequiredGain : 0.45f;
+            bool retreatIntent = HasCombatMoveDestination && away.sqrMagnitude > 0.0001f &&
+                                 Vector3.Dot(away.normalized, destinationDirection) > requiredGain;
+
+            if (!keepDistanceRetreatProgress.Update(ownerTransform.position, CurrentTarget.transform.position, deltaTime,
+                    requiredGain,
+                    combatConfig != null ? combatConfig.KeepDistanceMinRetreatSpeed : 0.1f,
+                    combatConfig != null ? combatConfig.KeepDistanceUnsuccessfulRetreatTimeout : 1.5f,
+                    retreatIntent))
+                return false;
+
+            unsuccessfulRetreatCooldown = combatConfig != null ? combatConfig.KeepDistanceRetreatRetryDelay : 3f;
+            return true;
         }
 
         public bool TryGetApproachDestination(out Vector3 destination, out float stoppingDistance)
@@ -1438,6 +1551,7 @@ namespace NPC
             ClearAggressionNotification();
             var oldTarget = CurrentTarget;
             CurrentTarget = null;
+            combatRegistry?.NotifyParticipantsChanged();
             if (oldTarget != null)
             {
                 LastKnownTargetPosition = oldTarget.transform.position;
@@ -1603,7 +1717,7 @@ namespace NPC
             if (approachBurstCooldown > 0f
              || !HasCombatTarget
              || !HasDirectCombatSlot()
-             || GetTargetParticipants(CurrentTarget).Count > 1
+             || GetParticipantSnapshot().count > 1
              || !IsTargetVisible
              || ownerTransform == null
              || weaponController?.CanRequestEvasion != true
@@ -1881,38 +1995,45 @@ namespace NPC
             return true;
         }
 
-        private int GetDirectAttackRank()
+        public void BeginStateMachineTick()
         {
-            if (!HasCombatTarget)
-            {
-                return int.MaxValue;
-            }
-
-            var participants = GetTargetParticipants(CurrentTarget);
-            for (var index = 0; index < participants.Count; index++)
-            {
-                if (participants[index] == this)
-                {
-                    return index;
-                }
-            }
-
-            return int.MaxValue;
+            participantSnapshotScope = true;
+            participantSnapshotVersion = -1;
         }
 
-        private List<NpcCombatService> GetTargetParticipants(TargetLockTarget target)
+        public void EndStateMachineTick() => participantSnapshotScope = false;
+
+        private (int rank, int count) GetParticipantSnapshot()
         {
-            return combatRegistry.Services
-                .Where(service => service != null
-                               && service.ownerTransform != null
-                               && service.HasCombatTarget
-                               && service.CurrentTarget == target
-                               && service.HasAnyWeaponAvailable)
-                // Distance sorting made ranks change every frame while combatants moved. A
-                // stable order lets each participant retain one sector until the group changes.
-                .OrderBy(service => service.ownerTransform.GetInstanceID())
-                .ToList();
+            if (!HasCombatTarget || combatRegistry == null || ownerTransform == null)
+                return (int.MaxValue, 0);
+
+            int version = combatRegistry.ParticipantsVersion;
+            if (participantSnapshotScope && participantSnapshotVersion == version && participantSnapshotTarget == CurrentTarget)
+                return (participantSnapshotRank, participantSnapshotCount);
+
+            int count = 0;
+            int rank = 0;
+            bool included = false;
+            int ownerId = ownerTransform.GetInstanceID();
+            foreach (var service in combatRegistry.Services)
+            {
+                if (service == null || service.ownerTransform == null || !service.HasCombatTarget ||
+                    service.CurrentTarget != CurrentTarget || !service.HasAnyWeaponAvailable)
+                    continue;
+                count++;
+                if (service == this) included = true;
+                else if (service.ownerTransform.GetInstanceID() < ownerId) rank++;
+            }
+
+            participantSnapshotTarget = CurrentTarget;
+            participantSnapshotVersion = version;
+            participantSnapshotRank = included ? rank : int.MaxValue;
+            participantSnapshotCount = count;
+            return (participantSnapshotRank, count);
         }
+
+        private int GetDirectAttackRank() => GetParticipantSnapshot().rank;
 
         private int GetDirectSlotCount()
         {
@@ -1921,7 +2042,7 @@ namespace NPC
                 return 0;
             }
 
-            return Mathf.Min(GetMaxDirectAttackers(), GetTargetParticipants(CurrentTarget).Count);
+            return Mathf.Min(GetMaxDirectAttackers(), GetParticipantSnapshot().count);
         }
 
         private bool TryGetDirectCombatSlotPosition(out Vector3 position)
@@ -1940,6 +2061,23 @@ namespace NPC
             }
 
             var radius = combatConfig != null ? combatConfig.DirectAttackSlotRadius : 1.65f;
+            if (slotCount == 1 && ownerTransform != null)
+            {
+                // A lone attacker has no competing sector: approach from its own side.
+                var fromTarget = ownerTransform.position - CurrentTarget.transform.position;
+                fromTarget.y = 0f;
+                if (fromTarget.sqrMagnitude <= 0.0001f)
+                {
+                    fromTarget = -ownerTransform.forward;
+                    fromTarget.y = 0f;
+                }
+
+                if (fromTarget.sqrMagnitude <= 0.0001f)
+                    return false;
+                position = CurrentTarget.transform.position + fromTarget.normalized * radius;
+                return true;
+            }
+
             var angle = 360f / Mathf.Max(1, slotCount) * rank;
             var offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius;
             position = CurrentTarget.transform.position + offset;
@@ -1948,6 +2086,11 @@ namespace NPC
 
         private bool IsAtDirectCombatSlot()
         {
+            // With no other attacker, melee range and attack-lane checks are sufficient;
+            // a fixed point beyond the opponent can be unreachable against a wall.
+            if (ownerTransform != null && GetDirectSlotCount() == 1 && GetDirectAttackRank() == 0)
+                return true;
+
             if (ownerTransform == null || !TryGetDirectCombatSlotPosition(out var slotPosition))
             {
                 return false;
@@ -1974,10 +2117,24 @@ namespace NPC
                 return null;
             }
 
+            if (HasCombatTarget && IsNonLethalSessionTarget(CurrentTarget))
+                return IsTargetVisible ? CurrentTarget : null;
+
             TargetLockTarget bestTarget = null;
             var bestDistanceSqr = float.PositiveInfinity;
             var maxDistance = combatConfig != null ? combatConfig.TargetSearchRadius : 18f;
             var maxDistanceSqr = maxDistance * maxDistance;
+
+            if (HasCombatTarget && IsEnemy(CurrentTarget) && vision.IsInView(CurrentTarget))
+            {
+                var currentDistanceSqr = (CurrentTarget.transform.position - ownerTransform.position).sqrMagnitude;
+                if (currentDistanceSqr <= maxDistanceSqr)
+                {
+                    bestTarget = CurrentTarget;
+                    var ratio = combatConfig != null ? combatConfig.TargetSwitchDistanceRatio : 0.75f;
+                    bestDistanceSqr = currentDistanceSqr * Mathf.Clamp(ratio, 0.1f, 1f) * Mathf.Clamp(ratio, 0.1f, 1f);
+                }
+            }
 
             foreach (var target in targetRegistry.Targets)
             {
@@ -2008,6 +2165,20 @@ namespace NPC
             }
 
             return bestTarget;
+        }
+
+        private bool ShouldSwitchToVisibleTarget(TargetLockTarget candidate)
+        {
+            if (!HasCombatTarget || CurrentTarget == candidate || ownerTransform == null || vision == null || !IsTargetVisible)
+                return true;
+            if (!vision.IsInView(candidate))
+                return false;
+
+            float ratio = combatConfig != null ? combatConfig.TargetSwitchDistanceRatio : 0.75f;
+            ratio = Mathf.Clamp(ratio, 0.1f, 1f);
+            float currentDistance = (CurrentTarget.transform.position - ownerTransform.position).sqrMagnitude;
+            float candidateDistance = (candidate.transform.position - ownerTransform.position).sqrMagnitude;
+            return candidateDistance < currentDistance * ratio * ratio;
         }
 
         private bool IsEnemy(TargetLockTarget target)
@@ -2168,10 +2339,13 @@ namespace NPC
             CurrentTarget = target;
             if (target != previousTarget)
             {
+                combatRegistry?.NotifyParticipantsChanged();
                 initialCircleEvaluatedTarget = null;
                 consecutiveAttackDecisions = 0;
                 ResetKeepDistanceRangeResponse();
                 ResetTargetMotion();
+                unsuccessfulRetreatCooldown = 0f;
+                retreatProgressTarget = null;
             }
 
             if (target != null)

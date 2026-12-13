@@ -10,6 +10,7 @@ namespace StateMachine.Behaviours
         public override void Enter(StateMachineContext context)
         {
             context?.SetValue(NpcCombatStateKeys.CombatMoveCompleted, false);
+            context?.GetService<NpcCombatService>()?.SetReturningAfterCombat(true);
             context?.GetService<NpcCombatService>()?.ClearTarget();
             context?.GetService<NpcCombatService>()?.SheatheWeapon();
             context?.GetService<NpcNavMeshController>()?.SetFacingLocked(false);
@@ -23,6 +24,7 @@ namespace StateMachine.Behaviours
 
         public override void Exit(StateMachineContext context)
         {
+            context?.GetService<NpcCombatService>()?.SetReturningAfterCombat(false);
             context?.GetService<NpcNavMeshController>()?.Stop();
             context?.RemoveValue(NpcCombatStateKeys.CombatMoveCompleted);
             context?.RemoveValue(NpcCombatStateKeys.EngagementOriginPosition);
