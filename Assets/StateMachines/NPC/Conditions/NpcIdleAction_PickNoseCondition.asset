@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 93bdf6974fffe3748a098bed77f5ba03, type: 3}
-  m_Name: NpcPickNoseFinishedCondition
-  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Conditions.NpcPickNoseRequestedCondition
-  requested: 0
+  m_Script: {fileID: 11500000, guid: 065b3e281fe8cf248817f40ae156352d, type: 3}
+  m_Name: NpcIdleAction_PickNoseCondition
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Conditions.NpcIdleActionRequestedCondition
+  animation: 0

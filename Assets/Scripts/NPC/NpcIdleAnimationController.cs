@@ -35,7 +35,6 @@ namespace NPC
             Available = value;
             if (!value) Cancel();
         }
-        public void SetRequested(bool value) => SetRequested(value, DialogueAnimation.PickNose);
         public void SetRequested(bool value, DialogueAnimation animation)
         {
             if (!value) { requested = false; return; }

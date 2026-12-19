@@ -61,6 +61,71 @@ namespace Tests.EditMode
         }
 
         [Test]
+        public void PickNoseUsesSharedIdleActionGraphAndAnimatorId()
+        {
+            var state = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/States/NpcIdleAction_PickNose.asset");
+            var enter = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/Transitions/NpcIdleTo_PickNose.asset");
+            var condition = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/Conditions/NpcIdleAction_PickNoseCondition.asset");
+            var behaviour = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/Behaviours/NpcIdleActionBehaviour.asset");
+            var finish = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/Transitions/NpcIdleActionToIdleTransition.asset");
+            Assert.That(state, Is.Not.Null);
+            Assert.That(enter, Is.Not.Null);
+            Assert.That(condition, Is.Not.Null);
+            Assert.That(behaviour, Is.Not.Null);
+            Assert.That(finish, Is.Not.Null);
+            Assert.That(condition.GetType().FullName, Is.EqualTo("StateMachine.Conditions.NpcIdleActionRequestedCondition"));
+            int pickNoseId = Convert.ToInt32(Enum.Parse(RuntimeType("Dialogue.DialogueAnimation"), "PickNose"));
+            Assert.That(pickNoseId, Is.Zero, "Existing serialized dialogue values must remain valid.");
+            Assert.That(new SerializedObject(condition).FindProperty("animation").intValue, Is.EqualTo(pickNoseId));
+            Assert.That(((IList)state.GetType().GetField("Behaviours").GetValue(state)).Cast<Object>(), Does.Contain(behaviour));
+            Assert.That(((IList)state.GetType().GetField("Transitions").GetValue(state)).Cast<Object>(), Does.Contain(finish));
+            Assert.That(enter.GetType().GetField("TargetState").GetValue(enter), Is.EqualTo(state));
+            Assert.That(((IList)enter.GetType().GetProperty("Conditions").GetValue(enter)).Cast<Object>(), Does.Contain(condition));
+            var animator = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
+                "Assets/Content/Animators/New Animator Controller.controller");
+            Assert.That(animator.parameters.Any(parameter => parameter.name == "Pick Nose Start" || parameter.name == "Pick Nose End"), Is.False);
+        }
+
+        [TestCase("Helm")]
+        [TestCase("Face")]
+        public void PickNoseRemainsBlockedAndStopsWhenRestrictedEquipmentIsEquipped(string slotName)
+        {
+            Type inventoryType = RuntimeType("Inventory.Inventories.PlayerInventory");
+            Type configType = RuntimeType("Inventory.InventoryConfig");
+            Type itemType = RuntimeType("Inventory.Item.ItemConfig");
+            Type animationType = RuntimeType("Dialogue.DialogueAnimation");
+            Type genderType = RuntimeType("Inventory.CharacterGender");
+            Type controllerType = RuntimeType("NPC.NpcIdleAnimationController");
+            var config = ScriptableObject.CreateInstance(configType);
+            var item = ScriptableObject.CreateInstance(itemType);
+            created.Add(config);
+            created.Add(item);
+            var serialized = new SerializedObject(item);
+            serialized.FindProperty("<ItemType>k__BackingField").intValue =
+                Convert.ToInt32(Enum.Parse(RuntimeType("Inventory.Item.ItemType"), slotName));
+            serialized.FindProperty("allowsNosePicking").boolValue = false;
+            serialized.FindProperty("blocksFaceSlot").boolValue = false;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            object inventory = Activator.CreateInstance(inventoryType, new object[] { config });
+            object controller = Activator.CreateInstance(controllerType, null, inventory, Enum.Parse(genderType, "Male"));
+            object nose = Enum.Parse(animationType, "PickNose");
+            object other = Enum.Parse(animationType, "Polygon_Lean_B_Base");
+            var request = controllerType.GetMethod("SetRequested", new[] { typeof(bool), animationType });
+            Invoke(controller, "SetAvailable", true);
+            request.Invoke(controller, new[] { (object)true, nose });
+            Invoke(controller, "Enter", 5f);
+            Assert.That(controllerType.GetProperty("Active").GetValue(controller), Is.EqualTo(true));
+            Assert.That(inventoryType.GetMethod("TryAdd", new[] { itemType }).Invoke(inventory, new[] { item }), Is.EqualTo(true));
+            Invoke(controller, "Tick", 0.1f);
+            Assert.That(controllerType.GetProperty("Requested").GetValue(controller), Is.EqualTo(false));
+            Assert.That(controllerType.GetProperty("Active").GetValue(controller), Is.EqualTo(false));
+            Assert.That(Invoke(controller, "CanPlay", nose), Is.EqualTo(false));
+            Assert.That(Invoke(controller, "CanPlay", other), Is.EqualTo(true));
+            request.Invoke(controller, new[] { (object)true, nose });
+            Assert.That(controllerType.GetProperty("Requested").GetValue(controller), Is.EqualTo(false));
+        }
+
+        [Test]
         public void IdleAnimationWithoutOppositeGenderClipIsUnavailable()
         {
             Type animationType = RuntimeType("Dialogue.DialogueAnimation");
@@ -96,7 +161,7 @@ namespace Tests.EditMode
                 string name = value.ToString();
                 int id = Convert.ToInt32(value);
                 string suffix = name == "PickNose" ? "PickNose" : name.Substring("Polygon_".Length);
-                string graphState = name == "PickNose" ? "NpcPickNoseState" : "NpcIdleAction_" + name;
+                string graphState = "NpcIdleAction_" + name;
                 Assert.That(stateNames.Count(state => state == graphState), Is.EqualTo(1), graphState);
                 var restriction = animationType.GetField(name).GetCustomAttributes(false)
                     .FirstOrDefault(attribute => attribute.GetType().Name == "CharacterGenderOnlyAttribute");

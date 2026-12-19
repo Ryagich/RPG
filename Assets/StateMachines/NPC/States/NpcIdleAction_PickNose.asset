@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: cf29600a98724efea7cca5403fff2012, type: 3}
-  m_Name: NpcPickNoseState
+  m_Name: NpcIdleAction_PickNose
   m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.State
   <Name>k__BackingField: 
   Behaviours:
@@ -18,7 +18,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5d6300b9173c70742b3bb31188f86647, type: 2}
   - {fileID: 11400000, guid: 06c3c6ee82cc2764c85eebe8eba8f1a0, type: 2}
   - {fileID: 11400000, guid: 67ced67f9bacea949bb605efd7f77b8f, type: 2}
-  - {fileID: 11400000, guid: 775f73269753bb84893dcbaf0f49d408, type: 2}
+  - {fileID: 11400000, guid: 7f7d71861af947e41aaf76839eb9b567, type: 2}
   Transitions:
   - {fileID: 11400000, guid: 1b39e4ae60eb43e9b10c32169f156e58, type: 2}
   - {fileID: 11400000, guid: 73c9e3d2014e454aba3638a2e0e01979, type: 2}
@@ -26,4 +26,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: df8c9baad43b4a718e7697d98975b9fe, type: 2}
   - {fileID: 11400000, guid: 0071db498da14741beb733ef63657fb6, type: 2}
   - {fileID: 11400000, guid: 33b46ebe161e42118e8b1aade4db102c, type: 2}
-  - {fileID: 11400000, guid: 1b7cce58887122c46ad9aa1d80a6fbc8, type: 2}
+  - {fileID: 11400000, guid: b2d91faf21f8d274c8f60b2762819311, type: 2}
