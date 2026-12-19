@@ -32,11 +32,22 @@ namespace Inventory
 
         public void ApplyVisuals(IReadOnlyDictionary<BodyPart, string> visualNamesByBodyPart, CharacterGender gender)
         {
+            ApplyVisualsInternal(visualNamesByBodyPart, gender, preserveUnspecified: false);
+        }
+
+        public void ApplyVisualOverrides(IReadOnlyDictionary<BodyPart, string> visualNamesByBodyPart, CharacterGender gender)
+        {
+            ApplyVisualsInternal(visualNamesByBodyPart, gender, preserveUnspecified: true);
+        }
+
+        private void ApplyVisualsInternal(IReadOnlyDictionary<BodyPart, string> visualNamesByBodyPart, CharacterGender gender, bool preserveUnspecified)
+        {
             EnsureCache();
 
             foreach (var bodyPartEntry in visualsByBodyPart)
             {
-                visualNamesByBodyPart.TryGetValue(bodyPartEntry.Key, out var targetVisualName);
+                if (!visualNamesByBodyPart.TryGetValue(bodyPartEntry.Key, out var targetVisualName) && preserveUnspecified)
+                    continue;
                 foreach (var visualEntry in bodyPartEntry.Value)
                 {
                     SetVisualGroupActive(
@@ -102,9 +113,14 @@ namespace Inventory
             return !string.IsNullOrWhiteSpace(targetVisualName) && visualName == targetVisualName;
         }
 
-        private void OnValidate()
+        public void InvalidateVisualCache()
         {
             isCacheBuilt = false;
+        }
+
+        private void OnValidate()
+        {
+            InvalidateVisualCache();
         }
 
 #if UNITY_EDITOR

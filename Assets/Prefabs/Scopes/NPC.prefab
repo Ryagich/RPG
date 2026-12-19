@@ -3646,6 +3646,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2976530472265667728, guid: 502b9a0d5718b4046a3d5e3fd2381cca, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4343132447585058452}
+    - targetCorrespondingSourceObject: {fileID: 3554219252745352947, guid: 502b9a0d5718b4046a3d5e3fd2381cca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2274764914845515742}
     - targetCorrespondingSourceObject: {fileID: 1193819091080368296, guid: 502b9a0d5718b4046a3d5e3fd2381cca, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6449318379917932054}
@@ -14488,6 +14491,26 @@ MonoBehaviour:
   bodyPart: 11
   visualName: Chr_Hips_Male_10
   gender: 0
+--- !u!1 &7043746321717992828 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3554219252745352947, guid: 502b9a0d5718b4046a3d5e3fd2381cca, type: 3}
+  m_PrefabInstance: {fileID: 5806114506216745871}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2274764914845515742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7043746321717992828}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e51d8c7b9a6f4d01b23456789abcdef0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Inventory.CharacterBodyPartVisual
+  bodyPart: 8
+  visualName: Chr_Torso_Female_00
+  gender: 1
 --- !u!1 &7048214162033301196 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 3549750262414835011, guid: 502b9a0d5718b4046a3d5e3fd2381cca, type: 3}

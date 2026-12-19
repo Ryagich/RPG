@@ -4,6 +4,9 @@ namespace Container.Project
 {
     public static class ProjectBootstrap
     {
+        public static ProjectLifetimeScope LoadProjectScopePrefab() =>
+            Resources.Load<ProjectLifetimeScope>("Project/ProjectLifetimeScope");
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Initialize()
         {
@@ -12,7 +15,7 @@ namespace Container.Project
                 return;
             }
 
-            var prefab = Resources.Load<ProjectLifetimeScope>("Project/ProjectLifetimeScope");
+            var prefab = LoadProjectScopePrefab();
 
             if (prefab == null)
             {
