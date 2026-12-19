@@ -4323,6 +4323,19 @@ PrefabInstance:
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1213439493046154833, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Eyebrows'\n\tTransform 'Eyebrows'\n\tTransform
+        'Eyebrows'\n\tFrom animation clip 'A_POLY_IDL_Drink_Shot_Femn'\n\tFrom animation
+        clip 'A_POLY_IDL_Drink_Sip_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Swig_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Drink_Hold_Enter_Femn'\n\tFrom animation clip
+        'A_POLY_IDL_Drink_Hold_Loop_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Hold_Exit_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Large_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Scoff_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Small_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Hold_Enter_Femn'\n\tand
+        more ..."
+      objectReference: {fileID: 0}
     - target: {fileID: 1444182756704375305, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
@@ -4337,7 +4350,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.8500042
+      value: 7.54
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8320,13 +8333,134 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 466574248591476641, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 848804839843948274, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 905919073379883811, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1029115330142763011, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1213439493046154833, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Eyebrows'\n\tTransform 'Eyebrows'\n\tTransform
+        'Eyebrows'\n\tFrom animation clip 'A_POLY_IDL_Drink_Shot_Femn'\n\tFrom animation
+        clip 'A_POLY_IDL_Drink_Sip_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Swig_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Drink_Hold_Enter_Femn'\n\tFrom animation clip
+        'A_POLY_IDL_Drink_Hold_Loop_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Hold_Exit_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Large_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Scoff_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Small_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Hold_Enter_Femn'\n\tand
+        more ..."
+      objectReference: {fileID: 0}
+    - target: {fileID: 1281581611686790798, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1444182756704375305, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1488596255618952183, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1742398595890176096, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2122471091363523533, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2431530170951240760, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3124761832500768991, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3483170544382856412, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3506901335650090671, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3720798476187044880, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3727454972640528167, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4083922955793546905, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4126585868236667337, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4597076332768259380, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4825379776125358825, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4867322123712857278, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5666479338076212513, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5669029212128721873, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5676822680069536859, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5768651756677886381, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5965535926748540508, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6007484487601624919, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6107930491584155993, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6396920680500240166, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6795854144252129401, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -8338,7 +8472,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.3399982
+      value: -18.649998
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -8368,9 +8502,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7234681467247909026, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7593543931042045572, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Name
       value: NPC (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7689996948439440045, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7818860514986354365, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8316920461937770340, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8549170936557785597, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8581743272927355521, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: faction
@@ -8390,6 +8544,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8581743272927355521, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: participatesInPersistence
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8877771264632886849, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8935143080841483820, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9025534442881358920, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -11599,6 +11765,19 @@ PrefabInstance:
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1213439493046154833, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Eyebrows'\n\tTransform 'Eyebrows'\n\tTransform
+        'Eyebrows'\n\tFrom animation clip 'A_POLY_IDL_Drink_Shot_Femn'\n\tFrom animation
+        clip 'A_POLY_IDL_Drink_Sip_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Swig_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Drink_Hold_Enter_Femn'\n\tFrom animation clip
+        'A_POLY_IDL_Drink_Hold_Loop_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Hold_Exit_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Large_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Scoff_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Small_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Hold_Enter_Femn'\n\tand
+        more ..."
+      objectReference: {fileID: 0}
     - target: {fileID: 1444182756704375305, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
@@ -11613,7 +11792,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.8500042
+      value: 7.54
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -15708,13 +15887,138 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 239359662976059219, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 466574248591476641, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 578320034031088452, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 848804839843948274, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 905919073379883811, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1025919989900529200, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1029115330142763011, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1213439493046154833, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Eyebrows'\n\tTransform 'Eyebrows'\n\tTransform
+        'Eyebrows'\n\tFrom animation clip 'A_POLY_IDL_Drink_Shot_Femn'\n\tFrom animation
+        clip 'A_POLY_IDL_Drink_Sip_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Swig_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Drink_Hold_Enter_Femn'\n\tFrom animation clip
+        'A_POLY_IDL_Drink_Hold_Loop_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Hold_Exit_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Large_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Scoff_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Small_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Hold_Enter_Femn'\n\tand
+        more ..."
+      objectReference: {fileID: 0}
+    - target: {fileID: 1281581611686790798, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1444182756704375305, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1488596255618952183, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1742398595890176096, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2122471091363523533, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2431530170951240760, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3124761832500768991, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3483170544382856412, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3506901335650090671, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3720798476187044880, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3727454972640528167, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4083922955793546905, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4597076332768259380, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4825379776125358825, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4867322123712857278, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5666479338076212513, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5669029212128721873, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5676822680069536859, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5768651756677886381, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6007484487601624919, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6107930491584155993, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6396920680500240166, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6795854144252129401, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -15726,7 +16030,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.34
+      value: -18.65
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -15756,9 +16060,33 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7043746321717992828, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7234681467247909026, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7593543931042045572, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Name
       value: NPC (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7689996948439440045, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7818860514986354365, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8316920461937770340, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8549170936557785597, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8581743272927355521, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: canTalk
@@ -15779,6 +16107,22 @@ PrefabInstance:
     - target: {fileID: 8581743272927355521, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: participatesInPersistence
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8743381976000297675, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8877771264632886849, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8935143080841483820, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9025534442881358920, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -16926,6 +17270,19 @@ PrefabInstance:
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1213439493046154833, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Eyebrows'\n\tTransform 'Eyebrows'\n\tTransform
+        'Eyebrows'\n\tFrom animation clip 'A_POLY_IDL_Drink_Shot_Femn'\n\tFrom animation
+        clip 'A_POLY_IDL_Drink_Sip_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Swig_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Drink_Hold_Enter_Femn'\n\tFrom animation clip
+        'A_POLY_IDL_Drink_Hold_Loop_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Hold_Exit_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Large_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Scoff_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Small_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Hold_Enter_Femn'\n\tand
+        more ..."
+      objectReference: {fileID: 0}
     - target: {fileID: 1444182756704375305, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
@@ -16940,7 +17297,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.8500042
+      value: 7.54
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -19530,13 +19887,138 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 239359662976059219, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 466574248591476641, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 578320034031088452, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 848804839843948274, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 905919073379883811, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1025919989900529200, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1029115330142763011, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
       objectReference: {fileID: 0}
+    - target: {fileID: 1213439493046154833, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Eyebrows'\n\tTransform 'Eyebrows'\n\tTransform
+        'Eyebrows'\n\tFrom animation clip 'A_POLY_IDL_Drink_Shot_Femn'\n\tFrom animation
+        clip 'A_POLY_IDL_Drink_Sip_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Swig_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Drink_Hold_Enter_Femn'\n\tFrom animation clip
+        'A_POLY_IDL_Drink_Hold_Loop_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Hold_Exit_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Large_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Scoff_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Small_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Hold_Enter_Femn'\n\tand
+        more ..."
+      objectReference: {fileID: 0}
+    - target: {fileID: 1281581611686790798, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1444182756704375305, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Material
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1488596255618952183, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1742398595890176096, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2122471091363523533, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2431530170951240760, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3124761832500768991, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3483170544382856412, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3506901335650090671, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3720798476187044880, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3727454972640528167, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4083922955793546905, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4597076332768259380, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4825379776125358825, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4867322123712857278, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5666479338076212513, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5669029212128721873, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5676822680069536859, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5768651756677886381, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6007484487601624919, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6107930491584155993, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6396920680500240166, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6795854144252129401, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.x
@@ -19548,7 +20030,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -6.3399982
+      value: -18.649998
       objectReference: {fileID: 0}
     - target: {fileID: 6840519812694819384, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_LocalRotation.w
@@ -19578,9 +20060,33 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7043746321717992828, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7234681467247909026, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7593543931042045572, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: m_Name
       value: NPC (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 7689996948439440045, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7818860514986354365, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8316920461937770340, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8549170936557785597, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8581743272927355521, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: canTalk
@@ -19600,6 +20106,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8581743272927355521, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
       propertyPath: participatesInPersistence
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8743381976000297675, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8877771264632886849, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8935143080841483820, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9025534442881358920, guid: b9239e3ae40a52a4f82d0e45233c46c2, type: 3}
+      propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -24696,6 +25218,19 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4084996231588927884, guid: 472f6e4d3fbdffb40a93001bd5e82aa9, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'Eyebrows'\n\tTransform 'Eyebrows'\n\tTransform
+        'Eyebrows'\n\tFrom animation clip 'A_POLY_IDL_Drink_Shot_Femn'\n\tFrom animation
+        clip 'A_POLY_IDL_Drink_Sip_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Swig_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Drink_Hold_Enter_Femn'\n\tFrom animation clip
+        'A_POLY_IDL_Drink_Hold_Loop_Femn'\n\tFrom animation clip 'A_POLY_IDL_Drink_Hold_Exit_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Large_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Scoff_Femn'\n\tFrom
+        animation clip 'A_POLY_IDL_Eat_Small_Femn'\n\tFrom animation clip 'A_POLY_IDL_Eat_Hold_Enter_Femn'\n\tand
+        more ..."
+      objectReference: {fileID: 0}
     - target: {fileID: 4685570308425216345, guid: 472f6e4d3fbdffb40a93001bd5e82aa9, type: 3}
       propertyPath: m_Name
       value: Merchant
