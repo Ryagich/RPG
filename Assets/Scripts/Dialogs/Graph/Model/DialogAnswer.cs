@@ -13,6 +13,8 @@ namespace Dialogs.Graph.Model
         [SerializeField] private bool forceExitAfterAnswer;
         [SerializeField] private bool continueForcedDialogueAfterExit = true;
         [SerializeField] private bool hasGameplayEvents;
+        [SerializeField] private bool hasAnimation;
+        [SerializeField] private DialogueAnimation animation;
         [SerializeField] private List<DialogueGameplayEvent> gameplayEvents = new();
         [SerializeField] private bool hasConditions;
         [SerializeField] private List<DialogAnswerCondition> conditions = new();
@@ -22,6 +24,8 @@ namespace Dialogs.Graph.Model
         public bool ForceExitAfterAnswer => forceExitAfterAnswer && nextPhrase == null;
         public bool ContinueForcedDialogueAfterExit => continueForcedDialogueAfterExit;
         public bool HasGameplayEvents => hasGameplayEvents;
+        public bool HasAnimation => hasAnimation;
+        public DialogueAnimation Animation => animation;
         public IReadOnlyList<DialogueGameplayEvent> GameplayEvents => gameplayEvents;
         public bool HasConditions => hasConditions;
         public List<DialogAnswerCondition> Conditions => conditions;

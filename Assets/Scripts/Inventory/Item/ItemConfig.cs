@@ -17,6 +17,7 @@ namespace Inventory.Item
                                            || ItemType == ItemType.Legs
                                            || ItemType == ItemType.Hips;
         private bool HasFaceBlockingFlag => ItemType == ItemType.Helm;
+        private bool HasHeadAnimationConditions => ItemType == ItemType.Helm || ItemType == ItemType.Face;
         private bool HasUsableStats => ItemType == ItemType.Usable;
         private bool HasBackpackStats => ItemType == ItemType.Backpack;
         private bool HasWeaponPrefab => ItemType == ItemType.Weapon;
@@ -52,6 +53,10 @@ namespace Inventory.Item
         [SerializeField, ShowIf(nameof(HasDefenseModifiers)), Min(0f)] private float psiDefense;
         [SerializeField, ShowIf(nameof(HasDefenseModifiers)), Min(0f)] private float magicDefense;
         [SerializeField, ShowIf(nameof(HasFaceBlockingFlag))] private bool blocksFaceSlot = true;
+        [Header("Animation Conditions")]
+        [SerializeField, ShowIf(nameof(HasHeadAnimationConditions))]
+        [Tooltip("Разрешает анимацию ковыряния в носу при надетом предмете. Если одновременно надеты шлем и предмет для лица, анимация разрешена только тогда, когда она разрешена обоими предметами.")]
+        private bool allowsNosePicking = true;
         [SerializeField, ShowIf(nameof(HasUsableStats))] private float hpStat;
         [SerializeField, ShowIf(nameof(HasUsableStats))] private float waterStat;
         [SerializeField, ShowIf(nameof(HasUsableStats))] private float foodStat;
@@ -74,6 +79,7 @@ namespace Inventory.Item
         public Vector2Int WeaponDamageRange => weaponDamageRange;
         public Vector2Int HeavyWeaponDamageRange => heavyWeaponDamageRange;
         public bool BlocksFaceSlot => blocksFaceSlot;
+        public bool AllowsNosePicking => allowsNosePicking;
         public float HpStat => hpStat;
         public float WaterStat => waterStat;
         public float FoodStat => foodStat;

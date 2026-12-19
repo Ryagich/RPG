@@ -1,0 +1,323 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8419fb028310c0c4480d98942e59ca7b, type: 3}
+  m_Name: NpcIdleSubgraph
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineSubgraphState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  graph: {fileID: 1000000000000000001}
+--- !u!114 &1000000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e51cf6d2156b404e856ac42d1612062a, type: 3}
+  m_Name: Graph
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.StateMachineGraph
+  Nodes:
+  - Position: {x: 1233.3334, y: 162.85713}
+    State: {fileID: 11400000, guid: c85cb7d2e06c4c04eaf222688dcf9148, type: 2}
+  - Position: {x: 2103.333, y: 931.4285}
+    State: {fileID: 2000000000000000001}
+  - Position: {x: 1762.381, y: 929.04755}
+    State: {fileID: 2000000000000000002}
+  - Position: {x: 1400.4762, y: 932.38086}
+    State: {fileID: 2000000000000000003}
+  - Position: {x: 1026.1904, y: 927.1429}
+    State: {fileID: 2000000000000000004}
+  - Position: {x: 275.7143, y: 937.619}
+    State: {fileID: 2000000000000000006}
+  - Position: {x: 800, y: 350}
+    State: {fileID: 11400000, guid: 413246e9c5ad21449bd917f3be8d5579, type: 2}
+  - Position: {x: 1700, y: 350}
+    State: {fileID: 11400000, guid: 703864aa477700d4f921e3bb6c436ba1, type: 2}
+  - Position: {x: 2500, y: 4900}
+    State: {fileID: 11400000, guid: 230ef79907718fc41a8928aab1f1c247, type: 2}
+  - Position: {x: 2800, y: 4900}
+    State: {fileID: 11400000, guid: 54d129f9caa2d5e448d930fa8c06caf0, type: 2}
+  - Position: {x: 3100, y: 4900}
+    State: {fileID: 11400000, guid: f32d7f3182f301b4e9176ea5c1f1710a, type: 2}
+  - Position: {x: 3400, y: 4900}
+    State: {fileID: 11400000, guid: bcb1fa369bc57f946a7043b4babe32e6, type: 2}
+  - Position: {x: 3700, y: 4900}
+    State: {fileID: 11400000, guid: 4a9131a76380909439c652af47ddf4e3, type: 2}
+  - Position: {x: 4000, y: 4900}
+    State: {fileID: 11400000, guid: d8f73018b8825ca489f6e8c95d44fbcd, type: 2}
+  - Position: {x: 4300, y: 4900}
+    State: {fileID: 11400000, guid: fc4cb07c1cc8d29429ad7c4336ba7acb, type: 2}
+  - Position: {x: 2200, y: 5100}
+    State: {fileID: 11400000, guid: ba7343afa5eeae74c895625391323fd3, type: 2}
+  - Position: {x: 2500, y: 5100}
+    State: {fileID: 11400000, guid: c390749f75949e443b5845924d18e314, type: 2}
+  - Position: {x: 2800, y: 5100}
+    State: {fileID: 11400000, guid: 67099475608301343811980ad92c88cc, type: 2}
+  - Position: {x: 3100, y: 5100}
+    State: {fileID: 11400000, guid: 6fda41a5b34102945a2315b080ef2e99, type: 2}
+  - Position: {x: 3400, y: 5100}
+    State: {fileID: 11400000, guid: 37e928de51b2f6d4b8e9542bcd07c5fd, type: 2}
+  - Position: {x: 3700, y: 5100}
+    State: {fileID: 11400000, guid: 890708c625759a04cbfdd340bd0c5c1c, type: 2}
+  - Position: {x: 4000, y: 5100}
+    State: {fileID: 11400000, guid: 0469e6bfa73d3fb48ae042d6073b228b, type: 2}
+  - Position: {x: 4300, y: 5100}
+    State: {fileID: 11400000, guid: eb6f9bc127e39664d91a614004fded77, type: 2}
+  - Position: {x: 2200, y: 5300}
+    State: {fileID: 11400000, guid: c3c5b30c03dc3344bae2de62a36328e2, type: 2}
+  - Position: {x: 2500, y: 5300}
+    State: {fileID: 11400000, guid: d37bfda9594817a43bef3426992c8ec6, type: 2}
+  - Position: {x: 2800, y: 5300}
+    State: {fileID: 11400000, guid: f0a55540e47de79458561503afc62698, type: 2}
+  - Position: {x: 3100, y: 5300}
+    State: {fileID: 11400000, guid: d40557ae16b70954bbe9f5ad26751aa1, type: 2}
+  - Position: {x: 3400, y: 5300}
+    State: {fileID: 11400000, guid: ef24245ed17550b419eb79907c3f6dc8, type: 2}
+  - Position: {x: 3700, y: 5300}
+    State: {fileID: 11400000, guid: 02053532dc412364b848270284c24b54, type: 2}
+  - Position: {x: 4000, y: 5300}
+    State: {fileID: 11400000, guid: bec482e6862221d44a0b88e0a7004561, type: 2}
+  - Position: {x: 4300, y: 5300}
+    State: {fileID: 11400000, guid: 2969494309402ce44b864a6b63b6734b, type: 2}
+  - Position: {x: 2200, y: 5500}
+    State: {fileID: 11400000, guid: ab2e39af9b0592541ae0ff391b4e6618, type: 2}
+  - Position: {x: 2500, y: 5500}
+    State: {fileID: 11400000, guid: af29f432fb759cf428405473714542d8, type: 2}
+  - Position: {x: 2800, y: 5500}
+    State: {fileID: 11400000, guid: 46cec90a34b8daa4baca8cdaec223f1f, type: 2}
+  - Position: {x: 3100, y: 5500}
+    State: {fileID: 11400000, guid: 762399f0d0d540f46a4730f8a541e4b5, type: 2}
+  - Position: {x: 3400, y: 5500}
+    State: {fileID: 11400000, guid: e83addf0c6a6e2a4c8030824dc9277d8, type: 2}
+  - Position: {x: 3700, y: 5500}
+    State: {fileID: 11400000, guid: afc6202be53aa36479a7b895ad9e5e1f, type: 2}
+  - Position: {x: 4000, y: 5500}
+    State: {fileID: 11400000, guid: f5d1e3cbee9524044ac566ab799908ef, type: 2}
+  - Position: {x: 4300, y: 5500}
+    State: {fileID: 11400000, guid: ed3141ca3e91c134081e72c662031cce, type: 2}
+  - Position: {x: 2200, y: 5700}
+    State: {fileID: 11400000, guid: b06a9852770caf847a17d6567c881b38, type: 2}
+  - Position: {x: 2500, y: 5700}
+    State: {fileID: 11400000, guid: 5f7856c2888754e46bd44f6a0acaa2d4, type: 2}
+  - Position: {x: 2800, y: 5700}
+    State: {fileID: 11400000, guid: 6b23ca96f5fc9ad468ff2d28a6e1c0aa, type: 2}
+  - Position: {x: 3100, y: 5700}
+    State: {fileID: 11400000, guid: b4113c51d22e43d47a6bd24e85e2d9f8, type: 2}
+  - Position: {x: 3400, y: 5700}
+    State: {fileID: 11400000, guid: dc4063fc6a003a54ba08c62bd4c30a64, type: 2}
+  - Position: {x: 3700, y: 5700}
+    State: {fileID: 11400000, guid: 3c19284cd53aa3f4f8d85538cbe0d4f2, type: 2}
+  - Position: {x: 4000, y: 5700}
+    State: {fileID: 11400000, guid: 098731f2f4ac3cb4b99bb8dcbd076ea6, type: 2}
+  - Position: {x: 4300, y: 5700}
+    State: {fileID: 11400000, guid: be35855070bced245b215a2f9e3ac1e6, type: 2}
+  - Position: {x: 2200, y: 5900}
+    State: {fileID: 11400000, guid: 8fd3ae39850a9b44c891e3cc7657e8f5, type: 2}
+  - Position: {x: 2500, y: 5900}
+    State: {fileID: 11400000, guid: 52f68711dd8debe4eab54c411a2316aa, type: 2}
+  - Position: {x: 2800, y: 5900}
+    State: {fileID: 11400000, guid: 605184143eff01c47bc4151547bd5517, type: 2}
+  - Position: {x: 3100, y: 5900}
+    State: {fileID: 11400000, guid: ff02bb62a29d30d47bb4cd6187327628, type: 2}
+  - Position: {x: 3400, y: 5900}
+    State: {fileID: 11400000, guid: 5459fdcff76461845aff06962ef3d7cf, type: 2}
+  - Position: {x: 3700, y: 5900}
+    State: {fileID: 11400000, guid: 8fbfa116fc933fe44a5541461e0bbdd0, type: 2}
+  - Position: {x: 4000, y: 5900}
+    State: {fileID: 11400000, guid: 05def7d5a9df17144bd681b678921d95, type: 2}
+  - Position: {x: 4300, y: 5900}
+    State: {fileID: 11400000, guid: 3d6ceb122ac8cb547aae3acf82f9e6ce, type: 2}
+  - Position: {x: 2500, y: 6100}
+    State: {fileID: 11400000, guid: 6c05c6cfff9d06948b6ff1403bbc4cb1, type: 2}
+  - Position: {x: 2800, y: 6100}
+    State: {fileID: 11400000, guid: 621b36e9811fd3044925ee0745457554, type: 2}
+  - Position: {x: 3100, y: 6100}
+    State: {fileID: 11400000, guid: 0aedbe40943e1a846a86301f5cd2d266, type: 2}
+  - Position: {x: 3400, y: 6100}
+    State: {fileID: 11400000, guid: aee15a66ac8ef194f93e0b00d0682ab9, type: 2}
+  - Position: {x: 3700, y: 6100}
+    State: {fileID: 11400000, guid: 709eb4bc2b1d3324b80b0f976f0ada5d, type: 2}
+  - Position: {x: 4000, y: 6100}
+    State: {fileID: 11400000, guid: 81c8b8104cc61874281a9c14e993b2d5, type: 2}
+  - Position: {x: 4300, y: 6100}
+    State: {fileID: 11400000, guid: 8aed6ebb22384ff4eae7e1bbde7628b4, type: 2}
+  - Position: {x: 2200, y: 6300}
+    State: {fileID: 11400000, guid: 8085cfb3d1f92b145bc08fa0a4fbcde6, type: 2}
+  - Position: {x: 2500, y: 6300}
+    State: {fileID: 11400000, guid: 7e1f1fd0fac25de43841c0d8a9a81df8, type: 2}
+  - Position: {x: 2800, y: 6300}
+    State: {fileID: 11400000, guid: 617867ad80d43534a98704751a722ed0, type: 2}
+  - Position: {x: 3100, y: 6300}
+    State: {fileID: 11400000, guid: 9774b1ef6449ece4dbe7daab29c38c01, type: 2}
+  - Position: {x: 3400, y: 6300}
+    State: {fileID: 11400000, guid: 1d68cf29a385c9649aeb617957a0b18b, type: 2}
+  - Position: {x: 3700, y: 6300}
+    State: {fileID: 11400000, guid: fa1eec8b48e8dba42add414ceaf508ed, type: 2}
+  - Position: {x: 4000, y: 6300}
+    State: {fileID: 11400000, guid: 45e3f6908dec18046a12d4689ae1938a, type: 2}
+  - Position: {x: 4300, y: 6300}
+    State: {fileID: 11400000, guid: db11ef781dcd1294c8f7385d7dccf03e, type: 2}
+  - Position: {x: 2200, y: 6500}
+    State: {fileID: 11400000, guid: 1b5c38233c094b14fb2f4b70581f38eb, type: 2}
+  - Position: {x: 2500, y: 6500}
+    State: {fileID: 11400000, guid: 302d817bb36489748a97c65909373fac, type: 2}
+  - Position: {x: 2800, y: 6500}
+    State: {fileID: 11400000, guid: bbfe5eb4e3be9cd42a9d6bbca5a79eda, type: 2}
+  - Position: {x: 3100, y: 6500}
+    State: {fileID: 11400000, guid: 5b1f8e73d21b6e94b896c7ff354a21c5, type: 2}
+  - Position: {x: 3400, y: 6500}
+    State: {fileID: 11400000, guid: 62df0e115d2537541b100315ec6aafe0, type: 2}
+  - Position: {x: 3700, y: 6500}
+    State: {fileID: 11400000, guid: b686a34a5192d2a4cbe4b759213a693f, type: 2}
+  - Position: {x: 4000, y: 6500}
+    State: {fileID: 11400000, guid: 08003032449484540a3f91253109e8da, type: 2}
+  - Position: {x: 4300, y: 6500}
+    State: {fileID: 11400000, guid: f63f7bae2714a8a40858d489fc96e771, type: 2}
+  - Position: {x: 2200, y: 6700}
+    State: {fileID: 11400000, guid: 5a61749ef4d8c3947a23b9b9db9915af, type: 2}
+  - Position: {x: 2500, y: 6700}
+    State: {fileID: 11400000, guid: 3eb822ae89181054aa1b8272839f140d, type: 2}
+  - Position: {x: 2800, y: 6700}
+    State: {fileID: 11400000, guid: 925daae3f96107244a8d88b2be3dc669, type: 2}
+  - Position: {x: 3100, y: 6700}
+    State: {fileID: 11400000, guid: 6f510c40d5829544892320d0e7df4a77, type: 2}
+  - Position: {x: 3400, y: 6700}
+    State: {fileID: 11400000, guid: 094ca5bcb5a1fbc4ea2ba8e30453c74f, type: 2}
+  - Position: {x: 3700, y: 6700}
+    State: {fileID: 11400000, guid: fb854c8e7bdd79f4ab07d4c45c41c149, type: 2}
+  - Position: {x: 4000, y: 6700}
+    State: {fileID: 11400000, guid: 50743c77e86a356498fe11d6229d28f6, type: 2}
+  - Position: {x: 4300, y: 6700}
+    State: {fileID: 11400000, guid: 973b82959344d0a4e902f0f8e123be3d, type: 2}
+  - Position: {x: 2200, y: 6900}
+    State: {fileID: 11400000, guid: c14c25f5029738845adf34d41b7ea539, type: 2}
+  - Position: {x: 2500, y: 6900}
+    State: {fileID: 11400000, guid: d1939e840a47c80458724a3db5f5d9ca, type: 2}
+  - Position: {x: 2800, y: 6900}
+    State: {fileID: 11400000, guid: c4a36010feb281740a1e5faec432f1bc, type: 2}
+  - Position: {x: 3100, y: 6900}
+    State: {fileID: 11400000, guid: a0ffbfab3ffa35149b2ded844f5233af, type: 2}
+  - Position: {x: 3400, y: 6900}
+    State: {fileID: 11400000, guid: f7a363f9cbec6af4685abda9aa6bf6a5, type: 2}
+  - Position: {x: 3700, y: 6900}
+    State: {fileID: 11400000, guid: def558342c8e26b42bfe5609c9518c42, type: 2}
+  - Position: {x: 4000, y: 6900}
+    State: {fileID: 11400000, guid: 06c51602b180f1f4585b2966a9fed75d, type: 2}
+  - Position: {x: 4300, y: 6900}
+    State: {fileID: 11400000, guid: 72b22c5b5af6af64c87258c6dbc018cf, type: 2}
+  - Position: {x: 2200, y: 7100}
+    State: {fileID: 11400000, guid: 1e1b492b5b285044e8a0b89f3bae87c5, type: 2}
+  - Position: {x: 2500, y: 7100}
+    State: {fileID: 11400000, guid: 02baa045e27c78143b1521ccf47173eb, type: 2}
+  - Position: {x: 2800, y: 7100}
+    State: {fileID: 11400000, guid: 54ea67f64b58a5048a002ea165ccca3c, type: 2}
+  - Position: {x: 3100, y: 7100}
+    State: {fileID: 11400000, guid: 3dd97a03b95f6be4e8ecd3a0a140daec, type: 2}
+  - Position: {x: 3400, y: 7100}
+    State: {fileID: 11400000, guid: 2355ff8abea1b1d43bf45edac6f7aff0, type: 2}
+  - Position: {x: 3700, y: 7100}
+    State: {fileID: 11400000, guid: 08642d1de05fdda41b8f4b9701399c9d, type: 2}
+  - Position: {x: 4000, y: 7100}
+    State: {fileID: 11400000, guid: 40774700da6099f4395eb5025f463039, type: 2}
+  - Position: {x: 4300, y: 7100}
+    State: {fileID: 11400000, guid: 23a6d49c1dce0c74c903742e36d26b41, type: 2}
+  - Position: {x: 2200, y: 7300}
+    State: {fileID: 11400000, guid: 675920beab383f24087c7509ee80268a, type: 2}
+  - Position: {x: 2800, y: 8500}
+    State: {fileID: 11400000, guid: 1042abe6f7cd994439b7d4169376c61c, type: 2}
+  - Position: {x: 3100, y: 8500}
+    State: {fileID: 11400000, guid: 34b1ac60cedb8104394e48578f87af5e, type: 2}
+  - Position: {x: 3400, y: 8500}
+    State: {fileID: 11400000, guid: 1374a7ba06a859045a0dd5afb6af62fc, type: 2}
+--- !u!114 &2000000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToDeath
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: 94aa9052ae6dee2488fbe3ac33c300e8, type: 2}
+--- !u!114 &2000000000000000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToNpcAnyToHitReaction
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a001, type: 2}
+--- !u!114 &2000000000000000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToFlee
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: c31c40382af2aea48bb99df39ca1330d, type: 2}
+--- !u!114 &2000000000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToCombatApproachTransition
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: 1396ebed350f5754ca6c4f69d6799ba8, type: 2}
+--- !u!114 &2000000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8d49378791fc0429f5070f8e6afba1, type: 3}
+  m_Name: ExitToMoveToItem
+  m_EditorClassIdentifier: Assembly-CSharp::StateMachine.Graph.Model.StateMachineExitState
+  <Name>k__BackingField: 
+  Behaviours: []
+  Transitions: []
+  targetState: {fileID: 11400000, guid: 328dc76384874ae4e92393d7ea256a8a, type: 2}

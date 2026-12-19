@@ -248,6 +248,7 @@ namespace Dialogs.Graph.Editor
             }
 
             DrawAlternativePhraseTexts(alternativeTextsProperty);
+            DrawAnimation(phraseObject.FindProperty("hasAnimation"), phraseObject.FindProperty("animation"));
 
             if (isForcedDialoguePhraseProperty != null)
             {
@@ -554,6 +555,7 @@ namespace Dialogs.Graph.Editor
                         EditorGUILayout.HelpBox("Target phrase is not added to the current dialog graph.", MessageType.Warning);
                     }
 
+                    DrawAnimation(answerProperty.FindPropertyRelative("hasAnimation"), answerProperty.FindPropertyRelative("animation"));
                     DrawGameplayEvents(hasGameplayEventsForAnswerProperty, gameplayEventsForAnswerProperty);
                 }
                 else
@@ -660,6 +662,7 @@ namespace Dialogs.Graph.Editor
                 "This answer is shown alongside quest branches whenever the player is free to choose a conversation topic.",
                 WordWrappedMiniLabelStyle);
             DrawAnswerDetails(answerTextProperty, hasConditionsProperty, conditionsProperty, "Topic Answer");
+            DrawAnimation(conversationAnswerProperty.FindPropertyRelative("hasAnimation"), conversationAnswerProperty.FindPropertyRelative("animation"));
             DrawGameplayEvents(hasGameplayEventsProperty, gameplayEventsProperty);
             EditorGUILayout.EndVertical();
         }
@@ -683,6 +686,7 @@ namespace Dialogs.Graph.Editor
                 "This answer is shown automatically on every phrase reachable from a conversation topic when its conditions are satisfied.",
                 WordWrappedMiniLabelStyle);
             DrawAnswerDetails(answerTextProperty, hasConditionsProperty, conditionsProperty, "Return Answer");
+            DrawAnimation(returnAnswerProperty.FindPropertyRelative("hasAnimation"), returnAnswerProperty.FindPropertyRelative("animation"));
             EditorGUILayout.PropertyField(
                 nextPhraseProperty,
                 new GUIContent("Return Target", "The phrase shown after the player leaves the conversation topic branch."));
@@ -708,6 +712,7 @@ namespace Dialogs.Graph.Editor
                 "This answer ends the dialogue through the normal dialogue-exit lifecycle. It is added automatically at regular choice points and when no other answer is available.",
                 WordWrappedMiniLabelStyle);
             DrawAnswerDetails(answerTextProperty, hasConditionsProperty, conditionsProperty, "Exit Answer");
+            DrawAnimation(exitAnswerProperty.FindPropertyRelative("hasAnimation"), exitAnswerProperty.FindPropertyRelative("animation"));
             if (continueForcedDialogueAfterExitProperty != null)
             {
                 EditorGUILayout.PropertyField(
@@ -746,6 +751,7 @@ namespace Dialogs.Graph.Editor
                 conditionsProperty,
                 "Answer Text");
 
+            DrawAnimation(questAnswerProperty.FindPropertyRelative("hasAnimation"), questAnswerProperty.FindPropertyRelative("animation"));
             DrawGameplayEvents(hasGameplayEventsProperty, gameplayEventsProperty);
 
             EditorGUILayout.EndVertical();
@@ -775,6 +781,14 @@ namespace Dialogs.Graph.Editor
 
             DrawDialogAnswerConditions(conditionsProperty);
             DrawAnswerQuestLinksSummary(conditionsProperty);
+        }
+
+        private static void DrawAnimation(SerializedProperty enabled, SerializedProperty animation)
+        {
+            if (enabled == null) return;
+            EditorGUILayout.PropertyField(enabled, new GUIContent("Animation"));
+            if (enabled.boolValue && animation != null)
+                EditorGUILayout.PropertyField(animation, new GUIContent("Selected Animation"));
         }
 
         private static void DrawGameplayEvents(

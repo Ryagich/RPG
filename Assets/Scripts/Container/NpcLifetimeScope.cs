@@ -49,6 +49,13 @@ namespace Container
         [Header("Initial Inventory")]
         [Tooltip("If empty, this NPC randomly selects an item set from its faction.")]
         [SerializeField] private ItemSetConfig itemSetConfigOverride;
+        [SerializeField, Min(0f)] private float pickNoseDuration = 5f;
+        [SerializeField] private global::Dialogue.DialogueAnimation idleAnimation;
+        private NpcIdleAnimationController idleAnimationController;
+        public float PickNoseDuration => pickNoseDuration;
+        public CharacterGender Gender => defaultVisualConfig != null ? defaultVisualConfig.Gender : CharacterGender.Male;
+        public NpcIdleAnimationController IdleAnimationController => idleAnimationController;
+        public void SetIdleAnimationController(NpcIdleAnimationController controller) => idleAnimationController = controller;
         [Header("Combat AI")]
         [Tooltip("If empty, this NPC uses the combat profile assigned to its faction.")]
         [SerializeField] private NpcCombatProfile combatProfileOverride;
@@ -221,6 +228,10 @@ namespace Container
             {
                 builder.RegisterInstance(stateMachineGraph).AsSelf();
                 builder.RegisterEntryPoint<NpcStateMachineRunner>().AsSelf();
+                builder.RegisterEntryPoint(resolver => new NpcDialogueAnimationCoordinator(
+                    resolver.Resolve<global::Dialogue.DialogueContext>(),
+                    resolver.Resolve<Interactable.Interactable>(),
+                    resolver.Resolve<NpcDialogueController>(), this), Lifetime.Scoped).AsSelf();
             }
             else
             {

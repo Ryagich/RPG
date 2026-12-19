@@ -22,6 +22,8 @@ namespace Dialogs.Graph.Model
         [SerializeField] private bool isDialogueExitAction;
         [SerializeField] private DialogAnswer dialogueExitAnswer = new();
         [SerializeField] private bool hasGameplayEvents;
+        [SerializeField] private bool hasAnimation;
+        [SerializeField] private DialogueAnimation animation;
         [SerializeField] private List<DialogueGameplayEvent> gameplayEvents = new();
         [SerializeField] private List<DialogAnswer> answers = new();
 
@@ -39,6 +41,8 @@ namespace Dialogs.Graph.Model
         public bool IsDialogueExitAction => isDialogueExitAction;
         public DialogAnswer DialogueExitAnswer => dialogueExitAnswer;
         public bool HasGameplayEvents => hasGameplayEvents;
+        public bool HasAnimation => hasAnimation;
+        public DialogueAnimation Animation => animation;
         public IReadOnlyList<DialogueGameplayEvent> GameplayEvents => gameplayEvents;
         public List<DialogAnswer> Answers => answers;
 

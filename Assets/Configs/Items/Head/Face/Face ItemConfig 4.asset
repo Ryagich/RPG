@@ -54,6 +54,7 @@ MonoBehaviour:
   psiDefense: 21
   magicDefense: 6
   blocksFaceSlot: 0
+  allowsNosePicking: 0
   hpStat: 0
   waterStat: 0
   foodStat: 0

@@ -29,6 +29,7 @@ namespace NPC
 
         public bool IsDialogueRequested { get; private set; }
         public bool IsInDialogueState { get; private set; }
+        public bool IsPositioning => dialoguePositioning?.IsActive == true;
         public event Action DialogueInterrupted;
 
         public bool CanStartDialogue(LifetimeScope interactorScope)

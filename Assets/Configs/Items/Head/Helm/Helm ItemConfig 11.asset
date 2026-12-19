@@ -54,6 +54,7 @@ MonoBehaviour:
   psiDefense: 21
   magicDefense: 6
   blocksFaceSlot: 1
+  allowsNosePicking: 0
   hpStat: 0
   waterStat: 0
   foodStat: 0
@@ -63,7 +64,7 @@ MonoBehaviour:
   chillStat: 0
   maleEquippedVisuals:
   - <BodyPart>k__BackingField: 1
-    <VisualName>k__BackingField: Chr_Head_No_Elements_Male_11
+    <VisualName>k__BackingField: Chr_Head_No_Elements_Male_10
   - <BodyPart>k__BackingField: 6
     <VisualName>k__BackingField: 
   - <BodyPart>k__BackingField: 5
@@ -72,7 +73,7 @@ MonoBehaviour:
     <VisualName>k__BackingField: 
   femaleEquippedVisuals:
   - <BodyPart>k__BackingField: 1
-    <VisualName>k__BackingField: Chr_Head_No_Elements_Female_11
+    <VisualName>k__BackingField: Chr_Head_No_Elements_Female_10
   - <BodyPart>k__BackingField: 6
     <VisualName>k__BackingField: 
   - <BodyPart>k__BackingField: 5

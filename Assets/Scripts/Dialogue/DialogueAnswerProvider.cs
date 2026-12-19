@@ -181,7 +181,9 @@ namespace Dialogue
                 answer.ContinueForcedDialogueAfterExit,
                 answer.GameplayEvents,
                 answer.HasConditions,
-                answer.Conditions));
+                answer.Conditions,
+                answer.HasAnimation,
+                answer.Animation));
         }
 
         private static bool ContainsEquivalentAnswer(

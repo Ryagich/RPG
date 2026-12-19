@@ -16,7 +16,7 @@ MonoBehaviour:
   - Position: {x: 198.66669, y: 203.4286}
     State: {fileID: 11400000, guid: c31c40382af2aea48bb99df39ca1330d, type: 2}
   - Position: {x: 571.5671, y: 204.29442}
-    State: {fileID: 11400000, guid: c85cb7d2e06c4c04eaf222688dcf9148, type: 2}
+    State: {fileID: 11400000, guid: 0136dc774c254fa3a224385db04c5e1c, type: 2}
   - Position: {x: 199.99994, y: 502.4762}
     State: {fileID: 11400000, guid: 328dc76384874ae4e92393d7ea256a8a, type: 2}
   - Position: {x: 1329.3851, y: 934.74426}
@@ -25,8 +25,6 @@ MonoBehaviour:
     State: {fileID: 11400000, guid: ec54e462080fce5448fed716aa7f287f, type: 2}
   - Position: {x: 952.5238, y: 936.8601}
     State: {fileID: 11400000, guid: 0a7108d9d41668648a5ed6f17cda9d7e, type: 2}
-  - Position: {x: 578.00024, y: 939.69147}
-    State: {fileID: 11400000, guid: 413246e9c5ad21449bd917f3be8d5579, type: 2}
   - Position: {x: 1340.0393, y: 186.93002}
     State: {fileID: 11400000, guid: 1396ebed350f5754ca6c4f69d6799ba8, type: 2}
   - Position: {x: 199.619, y: 942.8573}

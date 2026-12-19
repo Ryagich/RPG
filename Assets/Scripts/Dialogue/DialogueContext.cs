@@ -24,6 +24,9 @@ namespace Dialogue
         public event System.Action<QuestController> PlayerQuestControllerReady;
         public event System.Action Opened;
         public event System.Action Closed;
+        public event System.Action<DialogPhrase> PhraseEntered;
+        public event System.Action<DialogueAnswerOption> AnswerSelected;
+        public event System.Func<bool> ExitReady;
         public bool IsPlayerQuestControllerReady { get; private set; }
         public bool IsForcedDialogue { get; private set; }
         public bool CanExitDialogue { get; private set; } = true;
@@ -56,6 +59,7 @@ namespace Dialogue
                 CurrentPhraseText,
                 IsForcedDialogue);
             Opened?.Invoke();
+            if (CurrentPhrase != null) PhraseEntered?.Invoke(CurrentPhrase);
         }
 
         public void SetPlayerQuestController(QuestController questController)
@@ -97,6 +101,17 @@ namespace Dialogue
                 CurrentPhrase,
                 CurrentPhraseText,
                 CanExitDialogue);
+            if (CurrentPhrase != null) PhraseEntered?.Invoke(CurrentPhrase);
+        }
+
+        public void NotifyAnswerSelected(DialogueAnswerOption answer) => AnswerSelected?.Invoke(answer);
+
+        public bool CanCompleteExit()
+        {
+            if (ExitReady == null) return true;
+            foreach (System.Func<bool> check in ExitReady.GetInvocationList())
+                if (!check()) return false;
+            return true;
         }
 
         public bool TryForceExit(bool continueForcedDialogueAfterExit)

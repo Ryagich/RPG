@@ -75,6 +75,12 @@ namespace StateMachine.Graph.Editor
                     continue;
                 }
 
+                foreach (BaseBehaviour behaviour in state.Behaviours ?? Enumerable.Empty<BaseBehaviour>())
+                {
+                    if (behaviour == null || !AssetDatabase.Contains(behaviour))
+                        issues.Add(Error($"State '{state.name}' contains a missing behaviour asset."));
+                }
+
                 foreach (Transition transition in state.Transitions ?? Enumerable.Empty<Transition>())
                 {
                     if (transition == null || !AssetDatabase.Contains(transition))

@@ -16,9 +16,11 @@ MonoBehaviour:
   Behaviours:
   - {fileID: 11400000, guid: 5d6300b9173c70742b3bb31188f86647, type: 2}
   - {fileID: 11400000, guid: 95f518c8c6b7dbd45babcaf8da5d4bcc, type: 2}
+  - {fileID: 11400000, guid: 67ced67f9bacea949bb605efd7f77b8f, type: 2}
+  - {fileID: 11400000, guid: f03c066215de46589a8b88c513d7d8a4, type: 2}
   Transitions:
-  - {fileID: 11400000, guid: d80909d90496c7d409b9353319b0c1a3, type: 2}
-  - {fileID: 11400000, guid: a81d40108fac4b24fb115d30da77a005, type: 2}
-  - {fileID: 11400000, guid: e821f396621b481fb2157492099f133c, type: 2}
-  - {fileID: 11400000, guid: 3d1b708a2574f3d4d9d53c4a76e90d50, type: 2}
+  - {fileID: 11400000, guid: 1b39e4ae60eb43e9b10c32169f156e58, type: 2}
+  - {fileID: 11400000, guid: 73c9e3d2014e454aba3638a2e0e01979, type: 2}
+  - {fileID: 11400000, guid: 1528b53788b94e78b3f22b5c6ed0bc2a, type: 2}
+  - {fileID: 11400000, guid: fdf603dee6cf45398998e127c51f570f, type: 2}
   - {fileID: 11400000, guid: a762fa965c299f441b14bad74c613464, type: 2}

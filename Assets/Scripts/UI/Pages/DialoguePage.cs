@@ -279,6 +279,8 @@ namespace UI.Pages
                 return;
             }
 
+            dialogueContext.NotifyAnswerSelected(answer);
+
             AddPhrase(
                 GetCharacterName(playerCharacterInfo, "Player"),
                 answer.Text);
@@ -304,6 +306,7 @@ namespace UI.Pages
 
             if (answer.ForceExitAfterAnswer)
             {
+                ClearContent(dialogueContainer.AnswerContent);
                 dialogueExitRequestedPublisher.Publish(
                     new DialogueExitRequestedMessage(answer.ContinueForcedDialogueAfterExit));
             }

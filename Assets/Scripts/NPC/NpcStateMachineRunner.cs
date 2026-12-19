@@ -4,6 +4,8 @@ using Inventory.Looting;
 using Player;
 using StateMachine;
 using StateMachine.Graph;
+using StateMachine.Behaviours;
+using System.Linq;
 using Stats;
 using UnityEngine;
 using VContainer.Unity;
@@ -11,7 +13,7 @@ using RuntimeStateMachine = StateMachine.StateMachine;
 
 namespace NPC
 {
-    public sealed class NpcStateMachineRunner : IStartable, ITickable
+    public sealed class NpcStateMachineRunner : IStartable, ITickable, System.IDisposable
     {
         private readonly StateMachineGraph stateMachineGraph;
         private readonly Transform ownerTransform;
@@ -40,6 +42,7 @@ namespace NPC
         private RuntimeStateMachine stateMachine;
         private Container.NpcLifetimeScope npcScope;
         private bool isExternallyControlled;
+        private NpcIdleAnimationController idleAnimations;
 
         /// <summary>
         /// Temporarily gives an owning gameplay session control of this NPC. The normal graph is
@@ -48,6 +51,7 @@ namespace NPC
         public void SetExternalControl(bool isControlled)
         {
             isExternallyControlled = isControlled;
+            if (isControlled) idleAnimations?.SetAvailable(false);
             if (isControlled)
             {
                 navMeshController?.Stop();
@@ -117,6 +121,10 @@ namespace NPC
                 Owner = ownerTransform != null ? ownerTransform.gameObject : null
             };
 
+            idleAnimations = new NpcIdleAnimationController(animator, inventory, npcScope != null ? npcScope.Gender : Inventory.CharacterGender.Male);
+            npcScope?.SetIdleAnimationController(idleAnimations);
+            context.SetService(npcScope);
+            context.SetService(idleAnimations);
             context.SetService(stateMachineGraph);
             context.SetService(statsController);
             context.SetService(inventory);
@@ -155,6 +163,7 @@ namespace NPC
 
             combatService?.RefreshTargetVisibility();
             combatService?.BeginStateMachineTick();
+            UpdateIdleAnimationAvailability();
             try
             {
                 stateMachine?.Tick(Time.deltaTime);
@@ -166,6 +175,12 @@ namespace NPC
             UpdateRuntimeDebugInfo();
         }
 
+        public void Dispose()
+        {
+            idleAnimations?.SetAvailable(false);
+            npcScope?.SetIdleAnimationController(null);
+        }
+
         private void UpdateRuntimeDebugInfo()
         {
             if (npcScope == null)
@@ -173,10 +188,18 @@ namespace NPC
                 return;
             }
 
+            UpdateIdleAnimationAvailability();
             var stateName = stateMachine?.CurrentState != null
                 ? stateMachine.CurrentState.name
                 : "None";
             npcScope.SetRuntimeDebugInfo(statsController.Hp.Value.Value, stateName);
+        }
+
+        private void UpdateIdleAnimationAvailability()
+        {
+            idleAnimations?.SetAvailable(!isExternallyControlled && dialogueController?.IsPositioning != true &&
+                stateMachine?.CurrentState?.Behaviours != null &&
+                stateMachine.CurrentState.Behaviours.Any(b => b is NpcIdleAnimationAvailabilityBehaviour));
         }
     }
 }

@@ -15,6 +15,8 @@ namespace Dialogue
         public readonly IReadOnlyList<DialogueGameplayEvent> GameplayEvents;
         public readonly bool HasConditions;
         public readonly IReadOnlyList<DialogAnswerCondition> Conditions;
+        public readonly bool HasAnimation;
+        public readonly DialogueAnimation Animation;
 
         public DialogueAnswerOption(
             string text,
@@ -23,7 +25,9 @@ namespace Dialogue
             bool continueForcedDialogueAfterExit,
             IReadOnlyList<DialogueGameplayEvent> gameplayEvents,
             bool hasConditions,
-            IReadOnlyList<DialogAnswerCondition> conditions)
+            IReadOnlyList<DialogAnswerCondition> conditions,
+            bool hasAnimation = false,
+            DialogueAnimation animation = default)
         {
             Text = text ?? string.Empty;
             NextPhrase = nextPhrase;
@@ -32,6 +36,8 @@ namespace Dialogue
             GameplayEvents = gameplayEvents;
             HasConditions = hasConditions;
             Conditions = conditions;
+            HasAnimation = hasAnimation;
+            Animation = animation;
         }
     }
 }

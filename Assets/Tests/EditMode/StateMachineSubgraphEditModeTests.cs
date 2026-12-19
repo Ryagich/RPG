@@ -17,6 +17,126 @@ namespace Tests.EditMode
     {
         private readonly List<Object> created = new();
 
+        [Test]
+        public void IdleAnimationControllerSelectsNpcGenderAndCompletes()
+        {
+            var gameObject = new GameObject("Idle animation gender test");
+            created.Add(gameObject);
+            var animator = gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
+                "Assets/Content/Animators/New Animator Controller.controller");
+            Assert.That(animator.runtimeAnimatorController, Is.Not.Null);
+            Type animationType = RuntimeType("Dialogue.DialogueAnimation");
+            Type genderType = RuntimeType("Inventory.CharacterGender");
+            Type controllerType = RuntimeType("NPC.NpcIdleAnimationController");
+            var request = controllerType.GetMethod("SetRequested", new[] { typeof(bool), animationType });
+
+            foreach (string actionName in new[] { "PickNose", "Polygon_Lean_B_Base" })
+            foreach (string genderName in new[] { "Male", "Female" })
+            {
+                animator.Rebind();
+                animator.Update(0.01f);
+                object action = Enum.Parse(animationType, actionName);
+                object gender = Enum.Parse(genderType, genderName);
+                object controller = Activator.CreateInstance(controllerType, animator, null, gender);
+                Invoke(controller, "SetAvailable", true);
+                request.Invoke(controller, new[] { (object)true, action });
+                Invoke(controller, "Enter", 2f);
+
+                string actionSuffix = actionName == "PickNose" ? "PickNose" : "Lean_B_Base";
+                string expectedState = "Polygon_" + (genderName == "Female" ? "Femn" : "Masc") + "_" + actionSuffix + "_Start";
+                bool started = false;
+                for (int i = 0; i < 200; i++)
+                {
+                    animator.Update(0.05f);
+                    started |= animator.GetCurrentAnimatorStateInfo(1).IsName(expectedState) ||
+                               animator.GetNextAnimatorStateInfo(1).IsName(expectedState);
+                    Invoke(controller, "Tick", 0.05f);
+                }
+
+                Assert.That(started, Is.True, actionName + " " + genderName);
+                Assert.That(animator.GetCurrentAnimatorStateInfo(1).IsName("Empty Idle"), Is.True,
+                    actionName + " " + genderName + " did not finish");
+            }
+        }
+
+        [Test]
+        public void IdleAnimationWithoutOppositeGenderClipIsUnavailable()
+        {
+            Type animationType = RuntimeType("Dialogue.DialogueAnimation");
+            Type genderType = RuntimeType("Inventory.CharacterGender");
+            Type controllerType = RuntimeType("NPC.NpcIdleAnimationController");
+            object male = Activator.CreateInstance(controllerType, null, null, Enum.Parse(genderType, "Male"));
+            object female = Activator.CreateInstance(controllerType, null, null, Enum.Parse(genderType, "Female"));
+            object maleOnly = Enum.Parse(animationType, "Polygon_PlayWithHair_CombBack");
+            object femaleOnly = Enum.Parse(animationType, "Polygon_PlayWithHair_OneHand_TuckBehindEar");
+            Assert.That(Invoke(male, "CanPlay", maleOnly), Is.EqualTo(true));
+            Assert.That(Invoke(female, "CanPlay", maleOnly), Is.EqualTo(false));
+            Assert.That(Invoke(female, "CanPlay", femaleOnly), Is.EqualTo(true));
+            Assert.That(Invoke(male, "CanPlay", femaleOnly), Is.EqualTo(false));
+        }
+
+        [Test]
+        public void EveryIdleAnimationHasOneGraphStateAndCorrectGenderBranches()
+        {
+            var root = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/States/NpcIdleSubgraph.asset");
+            Assert.That(root, Is.Not.Null);
+            var graph = (Object)root.GetType().GetProperty("Graph").GetValue(root);
+            var nodes = (IList)graph.GetType().GetField("Nodes").GetValue(graph);
+            var stateNames = nodes.Cast<object>().Select(NodeState).Where(state => state != null)
+                .Select(state => state.name).ToList();
+            var animator = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
+                "Assets/Content/Animators/New Animator Controller.controller");
+            Assert.That(animator, Is.Not.Null);
+            var layer = animator.layers.Single(value => value.name == "Idle Animations");
+            var empty = layer.stateMachine.states.Single(value => value.state.name == "Empty Idle").state;
+            Type animationType = RuntimeType("Dialogue.DialogueAnimation");
+            foreach (object value in Enum.GetValues(animationType))
+            {
+                string name = value.ToString();
+                int id = Convert.ToInt32(value);
+                string suffix = name == "PickNose" ? "PickNose" : name.Substring("Polygon_".Length);
+                string graphState = name == "PickNose" ? "NpcPickNoseState" : "NpcIdleAction_" + name;
+                Assert.That(stateNames.Count(state => state == graphState), Is.EqualTo(1), graphState);
+                var restriction = animationType.GetField(name).GetCustomAttributes(false)
+                    .FirstOrDefault(attribute => attribute.GetType().Name == "CharacterGenderOnlyAttribute");
+                for (int gender = 0; gender < 2; gender++)
+                {
+                    bool available = restriction == null || Convert.ToInt32(restriction.GetType().GetProperty("Gender").GetValue(restriction)) == gender;
+                    var sex = gender == 1 ? "Femn" : "Masc";
+                    var matches = empty.transitions.Where(transition =>
+                        transition.destinationState != null &&
+                        transition.destinationState.name == "Polygon_" + sex + "_" + suffix + "_Start" &&
+                        transition.conditions.Any(condition => condition.parameter == "Idle Action" && condition.threshold == id) &&
+                        transition.conditions.Any(condition => condition.parameter == "Idle Is Female" &&
+                            condition.mode == (gender == 1 ? UnityEditor.Animations.AnimatorConditionMode.If : UnityEditor.Animations.AnimatorConditionMode.IfNot))).ToList();
+                    Assert.That(matches.Count, Is.EqualTo(available ? 1 : 0), name + " " + sex);
+                    if (available) Assert.That(matches[0].destinationState.motion, Is.Not.Null, name + " " + sex);
+                }
+            }
+        }
+
+        [Test]
+        public void NpcIdleGraphContainsDialogueAndItsAnimationBehaviour()
+        {
+            var subgraph = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/States/NpcIdleSubgraph.asset");
+            var dialogue = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/States/NpcDialogueState.asset");
+            var animation = AssetDatabase.LoadAssetAtPath<Object>("Assets/StateMachines/NPC/Behaviours/NpcDialogueIdleAnimationBehaviour.asset");
+            Assert.That(subgraph, Is.Not.Null);
+            Assert.That(dialogue, Is.Not.Null);
+            Assert.That(animation, Is.Not.Null);
+
+            Object graph = (Object)subgraph.GetType().GetProperty("Graph").GetValue(subgraph);
+            var nodes = (IList)graph.GetType().GetField("Nodes").GetValue(graph);
+            Assert.That(nodes.Cast<object>().Any(node => NodeState(node) == dialogue), Is.True,
+                "Dialogue must belong to the idle subgraph.");
+            var behaviours = (IList)dialogue.GetType().GetField("Behaviours").GetValue(dialogue);
+            Assert.That(behaviours.Cast<Object>().Any(value => value == null), Is.False,
+                "A missing behaviour prevents the dialogue animation from running.");
+            Assert.That(behaviours.Cast<Object>().Any(value => value == animation), Is.True,
+                "Dialogue must run the idle animation behaviour.");
+        }
+
         [TearDown]
         public void TearDown()
         {
