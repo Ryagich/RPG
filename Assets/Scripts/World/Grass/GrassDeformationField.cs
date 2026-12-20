@@ -14,6 +14,7 @@ namespace World.Grass
     {
         private static readonly int FieldRectId = Shader.PropertyToID("_RpgGrassFieldRect");
         private static readonly int FieldId = Shader.PropertyToID("_RpgGrassField");
+        private static readonly int FieldTexelSizeId = Shader.PropertyToID("_RpgGrassField_TexelSize");
         private static readonly int BendId = Shader.PropertyToID("_RpgGrassBend");
         private static GrassDeformationField publishedOwner;
         private readonly GrassDeformationConfig config;
@@ -22,11 +23,14 @@ namespace World.Grass
         private readonly float[] scores;
         private readonly Vector4[] previousData = new Vector4[64];
         private readonly Vector4[] currentData = new Vector4[64];
+        private readonly Vector4[] directionData = new Vector4[64];
         private readonly HashSet<GrassDeformationSource> previousSelection = new();
         private readonly List<(Renderer renderer, Bounds bounds)> adjustedBounds = new();
         private readonly List<Material> materials = new();
         private RenderTexture previousField;
         private RenderTexture nextField;
+        private RenderTexture previousHold;
+        private RenderTexture nextHold;
         private ComputeShader compute;
         private int kernel;
         private int resolution;
@@ -58,14 +62,16 @@ namespace World.Grass
         private void Initialize()
         {
             var format = GraphicsFormat.R16G16B16A16_SFloat;
+            var holdFormat = GraphicsFormat.R16_SFloat;
             if (config.Compute == null || config.GrassShader == null
                 || !SystemInfo.supportsComputeShaders
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.LoadStore)
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.Sample)
-                || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.Linear))
+                || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.Linear)
+                || !SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.LoadStore))
             {
                 initializationFailed = true;
-                Debug.LogWarning("Grass deformation is unavailable: compute, shader, or filterable RGBAHalf load/store support is missing. Grass keeps its normal wind animation.");
+                Debug.LogWarning("Grass deformation is unavailable: compute, shader, or required texture format support is missing. Grass keeps its normal wind animation.");
                 return;
             }
 
@@ -77,6 +83,8 @@ namespace World.Grass
                 kernel = compute.FindKernel("UpdateField");
                 previousField = CreateTexture("Grass deformation history", format);
                 nextField = CreateTexture("Grass deformation output", format);
+                previousHold = CreateTexture("Grass hold history", holdFormat);
+                nextHold = CreateTexture("Grass hold output", holdFormat);
                 ExpandRenderBounds(default, allLoadedScenes: true);
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 ready = true;
@@ -100,7 +108,7 @@ namespace World.Grass
                 useMipMap = false,
                 autoGenerateMips = false,
                 wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear,
+                filterMode = format == GraphicsFormat.R16_SFloat ? FilterMode.Point : FilterMode.Bilinear,
                 hideFlags = HideFlags.HideAndDontSave
             };
             if (texture.Create()) return texture;
@@ -159,26 +167,34 @@ namespace World.Grass
                 var sample = selected[i];
                 previousData[i] = new Vector4(sample.Previous.x, sample.Previous.y, sample.Previous.z, sample.Radius);
                 currentData[i] = new Vector4(sample.Current.x, sample.Current.y, sample.Current.z, sample.Strength);
+                directionData[i] = new Vector4(sample.Direction.x, sample.Direction.z, 0f, 0f);
             }
 
             compute.SetInt("_Resolution", resolution);
             compute.SetInts("_HistoryOffset", offset.x, offset.y);
             compute.SetInt("_ClearHistory", clear ? 1 : 0);
             compute.SetVector("_FieldOrigin", new Vector4(originCell.x * texelSize, originCell.y * texelSize, texelSize, 0));
-            compute.SetFloat("_Decay", Mathf.Exp(-Mathf.Log(2f) * deltaTime / Mathf.Max(0.05f, config.RecoveryHalfLife)));
+            compute.SetFloat("_DeltaTime", deltaTime);
+            compute.SetFloat("_RecoveryRate", Mathf.Log(2f) / Mathf.Max(0.05f, config.RecoveryHalfLife));
+            compute.SetFloat("_HoldDuration", Mathf.Max(0f, config.HoldDuration));
             compute.SetFloat("_PressResponse", 1f - Mathf.Exp(-Mathf.Max(0.05f, config.PressSpeed) * deltaTime));
             compute.SetFloat("_HeightTolerance", Mathf.Max(0.05f, config.HeightTolerance));
             compute.SetInt("_SourceCount", selectedCount);
             compute.SetVectorArray("_SourcePrevious", previousData);
             compute.SetVectorArray("_SourceCurrent", currentData);
+            compute.SetVectorArray("_SourceDirection", directionData);
             compute.SetTexture(kernel, "_PreviousField", previousField);
             compute.SetTexture(kernel, "_NextField", nextField);
+            compute.SetTexture(kernel, "_PreviousHold", previousHold);
+            compute.SetTexture(kernel, "_NextHold", nextHold);
             // Ordered on the graphics queue, before all cameras and shadow rendering.
             compute.Dispatch(kernel, (resolution + 7) / 8, (resolution + 7) / 8, 1);
             (previousField, nextField) = (nextField, previousField);
+            (previousHold, nextHold) = (nextHold, previousHold);
             hasHistory = true;
             publishedOwner = this;
             Shader.SetGlobalTexture(FieldId, previousField);
+            Shader.SetGlobalVector(FieldTexelSizeId, new Vector4(1f / resolution, 1f / resolution, resolution, resolution));
             Shader.SetGlobalVector(FieldRectId, new Vector4(originCell.x * texelSize,
                 originCell.y * texelSize, 1f / worldSize, 1f));
             Shader.SetGlobalVector(BendId, new Vector4(config.HorizontalBend, config.DownwardBend,
@@ -281,8 +297,11 @@ namespace World.Grass
             selectedCount = 0;
             Release(previousField);
             Release(nextField);
+            Release(previousHold);
+            Release(nextHold);
             if (compute != null) Object.Destroy(compute);
             previousField = nextField = null;
+            previousHold = nextHold = null;
             compute = null;
         }
 

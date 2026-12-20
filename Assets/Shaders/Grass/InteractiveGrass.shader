@@ -7,6 +7,8 @@ Shader "RPG/World/Interactive Grass"
 	Properties
 	{
 		[HideInInspector] _EmissionColor("Emission Color", Color) = (1,1,1,1)
+		[Header(Interaction)] _RpgGrassTipScale("Interaction Tip Mask Scale", Float) = 1
+		[Toggle] _RpgGrassUsePivot("Sample Per Flower", Float) = 0
 		[HideInInspector] _AlphaCutoff("Alpha Cutoff ", Range(0, 1)) = 0.5
 		[ASEBegin][Header(Leaves)]_LeafTex("LeafTex", 2D) = "white" {}
 		_LeafNormalMap("LeafNormalMap", 2D) = "bump" {}
@@ -269,6 +271,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexInput
 			{
 				float4 vertex : POSITION;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_tangent : TANGENT;
 				float4 texcoord1 : TEXCOORD1;
@@ -333,6 +336,8 @@ Shader "RPG/World/Interactive Grass"
 			float _TrunkNormalAmount;
 			float _LeafNormalAmount;
 			float _WindBaseline;
+			float _RpgGrassTipScale;
+			float _RpgGrassUsePivot;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -519,7 +524,7 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, v.ase_color.g), 0)).xyz;
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else
@@ -571,6 +576,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexControl
 			{
 				float4 vertex : INTERNALTESSPOS;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_tangent : TANGENT;
 				float4 texcoord : TEXCOORD0;
@@ -592,6 +598,7 @@ Shader "RPG/World/Interactive Grass"
 				UNITY_SETUP_INSTANCE_ID(v);
 				UNITY_TRANSFER_INSTANCE_ID(v, o);
 				o.vertex = v.vertex;
+				o.grassPivot = v.grassPivot;
 				o.ase_normal = v.ase_normal;
 				o.ase_tangent = v.ase_tangent;
 				o.texcoord = v.texcoord;
@@ -634,6 +641,7 @@ Shader "RPG/World/Interactive Grass"
 			{
 				VertexInput o = (VertexInput) 0;
 				o.vertex = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
+				o.grassPivot = patch[0].grassPivot * bary.x + patch[1].grassPivot * bary.y + patch[2].grassPivot * bary.z;
 				o.ase_normal = patch[0].ase_normal * bary.x + patch[1].ase_normal * bary.y + patch[2].ase_normal * bary.z;
 				o.ase_tangent = patch[0].ase_tangent * bary.x + patch[1].ase_tangent * bary.y + patch[2].ase_tangent * bary.z;
 				o.texcoord = patch[0].texcoord * bary.x + patch[1].texcoord * bary.y + patch[2].texcoord * bary.z;
@@ -990,6 +998,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexInput
 			{
 				float4 vertex : POSITION;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
@@ -1048,6 +1057,8 @@ Shader "RPG/World/Interactive Grass"
 			float _TrunkNormalAmount;
 			float _LeafNormalAmount;
 			float _WindBaseline;
+			float _RpgGrassTipScale;
+			float _RpgGrassUsePivot;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -1232,7 +1243,7 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, v.ase_color.g), 0)).xyz;
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else
@@ -1268,6 +1279,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexControl
 			{
 				float4 vertex : INTERNALTESSPOS;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
@@ -1287,6 +1299,7 @@ Shader "RPG/World/Interactive Grass"
 				UNITY_SETUP_INSTANCE_ID(v);
 				UNITY_TRANSFER_INSTANCE_ID(v, o);
 				o.vertex = v.vertex;
+				o.grassPivot = v.grassPivot;
 				o.ase_normal = v.ase_normal;
 				o.ase_color = v.ase_color;
 				o.ase_texcoord = v.ase_texcoord;
@@ -1327,6 +1340,7 @@ Shader "RPG/World/Interactive Grass"
 			{
 				VertexInput o = (VertexInput) 0;
 				o.vertex = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
+				o.grassPivot = patch[0].grassPivot * bary.x + patch[1].grassPivot * bary.y + patch[2].grassPivot * bary.z;
 				o.ase_normal = patch[0].ase_normal * bary.x + patch[1].ase_normal * bary.y + patch[2].ase_normal * bary.z;
 				o.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				o.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
@@ -1464,6 +1478,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexInput
 			{
 				float4 vertex : POSITION;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
@@ -1522,6 +1537,8 @@ Shader "RPG/World/Interactive Grass"
 			float _TrunkNormalAmount;
 			float _LeafNormalAmount;
 			float _WindBaseline;
+			float _RpgGrassTipScale;
+			float _RpgGrassUsePivot;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -1704,7 +1721,7 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, v.ase_color.g), 0)).xyz;
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else
@@ -1733,6 +1750,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexControl
 			{
 				float4 vertex : INTERNALTESSPOS;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
@@ -1752,6 +1770,7 @@ Shader "RPG/World/Interactive Grass"
 				UNITY_SETUP_INSTANCE_ID(v);
 				UNITY_TRANSFER_INSTANCE_ID(v, o);
 				o.vertex = v.vertex;
+				o.grassPivot = v.grassPivot;
 				o.ase_normal = v.ase_normal;
 				o.ase_color = v.ase_color;
 				o.ase_texcoord = v.ase_texcoord;
@@ -1792,6 +1811,7 @@ Shader "RPG/World/Interactive Grass"
 			{
 				VertexInput o = (VertexInput) 0;
 				o.vertex = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
+				o.grassPivot = patch[0].grassPivot * bary.x + patch[1].grassPivot * bary.y + patch[2].grassPivot * bary.z;
 				o.ase_normal = patch[0].ase_normal * bary.x + patch[1].ase_normal * bary.y + patch[2].ase_normal * bary.z;
 				o.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				o.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;
@@ -1925,6 +1945,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexInput
 			{
 				float4 vertex : POSITION;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
@@ -1986,6 +2007,8 @@ Shader "RPG/World/Interactive Grass"
 			float _TrunkNormalAmount;
 			float _LeafNormalAmount;
 			float _WindBaseline;
+			float _RpgGrassTipScale;
+			float _RpgGrassUsePivot;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -2204,6 +2227,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexControl
 			{
 				float4 vertex : INTERNALTESSPOS;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 texcoord1 : TEXCOORD1;
 				float4 texcoord2 : TEXCOORD2;
@@ -2225,6 +2249,7 @@ Shader "RPG/World/Interactive Grass"
 				UNITY_SETUP_INSTANCE_ID(v);
 				UNITY_TRANSFER_INSTANCE_ID(v, o);
 				o.vertex = v.vertex;
+				o.grassPivot = v.grassPivot;
 				o.ase_normal = v.ase_normal;
 				o.texcoord1 = v.texcoord1;
 				o.texcoord2 = v.texcoord2;
@@ -2267,6 +2292,7 @@ Shader "RPG/World/Interactive Grass"
 			{
 				VertexInput o = (VertexInput) 0;
 				o.vertex = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
+				o.grassPivot = patch[0].grassPivot * bary.x + patch[1].grassPivot * bary.y + patch[2].grassPivot * bary.z;
 				o.ase_normal = patch[0].ase_normal * bary.x + patch[1].ase_normal * bary.y + patch[2].ase_normal * bary.z;
 				o.texcoord1 = patch[0].texcoord1 * bary.x + patch[1].texcoord1 * bary.y + patch[2].texcoord1 * bary.z;
 				o.texcoord2 = patch[0].texcoord2 * bary.x + patch[1].texcoord2 * bary.y + patch[2].texcoord2 * bary.z;
@@ -2448,6 +2474,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexInput
 			{
 				float4 vertex : POSITION;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
@@ -2507,6 +2534,8 @@ Shader "RPG/World/Interactive Grass"
 			float _TrunkNormalAmount;
 			float _LeafNormalAmount;
 			float _WindBaseline;
+			float _RpgGrassTipScale;
+			float _RpgGrassUsePivot;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -2694,7 +2723,7 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, v.ase_color.g), 0)).xyz;
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else
@@ -2725,6 +2754,7 @@ Shader "RPG/World/Interactive Grass"
 			struct VertexControl
 			{
 				float4 vertex : INTERNALTESSPOS;
+				float3 grassPivot : TEXCOORD3;
 				float3 ase_normal : NORMAL;
 				float4 ase_color : COLOR;
 				float4 ase_texcoord : TEXCOORD0;
@@ -2744,6 +2774,7 @@ Shader "RPG/World/Interactive Grass"
 				UNITY_SETUP_INSTANCE_ID(v);
 				UNITY_TRANSFER_INSTANCE_ID(v, o);
 				o.vertex = v.vertex;
+				o.grassPivot = v.grassPivot;
 				o.ase_normal = v.ase_normal;
 				o.ase_color = v.ase_color;
 				o.ase_texcoord = v.ase_texcoord;
@@ -2784,6 +2815,7 @@ Shader "RPG/World/Interactive Grass"
 			{
 				VertexInput o = (VertexInput) 0;
 				o.vertex = patch[0].vertex * bary.x + patch[1].vertex * bary.y + patch[2].vertex * bary.z;
+				o.grassPivot = patch[0].grassPivot * bary.x + patch[1].grassPivot * bary.y + patch[2].grassPivot * bary.z;
 				o.ase_normal = patch[0].ase_normal * bary.x + patch[1].ase_normal * bary.y + patch[2].ase_normal * bary.z;
 				o.ase_color = patch[0].ase_color * bary.x + patch[1].ase_color * bary.y + patch[2].ase_color * bary.z;
 				o.ase_texcoord = patch[0].ase_texcoord * bary.x + patch[1].ase_texcoord * bary.y + patch[2].ase_texcoord * bary.z;

@@ -2,15 +2,20 @@
 
 Texture2D<float4> _PreviousField;
 RWTexture2D<float4> _NextField;
+Texture2D<float> _PreviousHold;
+RWTexture2D<float> _NextHold;
 // xyz = previous/current foot position, w = radius/strength.
 float4 _SourcePrevious[64];
 float4 _SourceCurrent[64];
+float4 _SourceDirection[64]; // xy = last horizontal travel direction
 int _SourceCount;
 int _Resolution;
 int2 _HistoryOffset;
 int _ClearHistory;
 float4 _FieldOrigin; // xy = world XZ minimum, z = world metres per texel
-float _Decay;
+float _DeltaTime;
+float _RecoveryRate;
+float _HoldDuration;
 float _PressResponse;
 float _HeightTolerance;
 
@@ -20,8 +25,14 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     if (any(id.xy >= (uint)_Resolution)) return;
     int2 historyPixel = (int2)id.xy + _HistoryOffset;
     float4 field = 0;
+    float hold = 0;
     if (!_ClearHistory && all(historyPixel >= 0) && all(historyPixel < _Resolution))
-        field = _PreviousField.Load(int3(historyPixel, 0)) * _Decay;
+    {
+        hold = _PreviousHold.Load(int3(historyPixel, 0));
+        float recoveryTime = max(0, _DeltaTime - hold);
+        field = _PreviousField.Load(int3(historyPixel, 0)) * exp(-_RecoveryRate * recoveryTime);
+        hold = max(0, hold - _DeltaTime);
+    }
 
     float2 position = _FieldOrigin.xy + (id.xy + 0.5) * _FieldOrigin.z;
     float2 directionSum = 0;
@@ -47,17 +58,23 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         {
             if (weight <= max(field.b, pressure)) continue;
             field = 0;
+            hold = 0;
             directionSum = 0;
             totalWeight = pressure = heightSum = 0;
         }
         if (!hasHeight || weight > max(field.b, pressure)) dominantHeight = height;
         hasHeight = true;
-        float2 direction = distanceToSource > 0.001 ? away / distanceToSource
-            : segment / max(length(segment), 0.001);
+        float2 travel = _SourceDirection[i].xy;
+        float2 side = float2(-travel.y, travel.x);
+        // Opposite sides of the path bend away from its centre line. A narrow
+        // transition keeps the centre from flipping abruptly between sides.
+        float signedSide = dot(away, side);
+        float2 direction = side * smoothstep(0, max(_FieldOrigin.z, 0.05), abs(signedSide)) * sign(signedSide);
         directionSum += direction * weight;
         heightSum += height * weight;
         totalWeight += weight;
         pressure = max(pressure, weight);
+        hold = _HoldDuration;
     }
 
     // A receding contact has a weaker falloff than the footprint it just left.
@@ -71,6 +88,11 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
             heightSum / totalWeight * pressure);
         field = lerp(field, target, _PressResponse);
     }
-    if (field.b < 0.001) field = 0;
+    if (field.b < 0.001)
+    {
+        field = 0;
+        hold = 0;
+    }
     _NextField[id.xy] = field;
+    _NextHold[id.xy] = hold;
 }

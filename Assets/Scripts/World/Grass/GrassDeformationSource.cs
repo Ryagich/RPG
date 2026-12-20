@@ -9,6 +9,7 @@ namespace World.Grass
         private readonly CharacterController controller;
         private readonly GrassDeformationRegistry registry;
         private Vector3 previousPosition;
+        private Vector3 lastDirection;
         private bool hasPreviousPosition;
         private bool started;
         private bool disposed;
@@ -39,7 +40,11 @@ namespace World.Grass
             if (started) registry.Unregister(this);
         }
 
-        public void ResetHistory() => hasPreviousPosition = false;
+        public void ResetHistory()
+        {
+            hasPreviousPosition = false;
+            lastDirection = Vector3.zero;
+        }
 
         // Called for every registered source, including sources that did not win a GPU slot.
         // History therefore belongs to the entity, never to a reusable slot.
@@ -48,7 +53,7 @@ namespace World.Grass
             sample = default;
             if (!IsActive || !controller.enabled || !controller.isGrounded || config.SourceStrength <= 0f)
             {
-                hasPreviousPosition = false;
+                ResetHistory();
                 return false;
             }
 
@@ -56,9 +61,23 @@ namespace World.Grass
             var position = new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
             var previous = hasPreviousPosition ? previousPosition : position;
             if ((position - previous).sqrMagnitude > config.MaxSweepDistance * config.MaxSweepDistance)
+            {
                 previous = position;
+                lastDirection = Vector3.zero;
+            }
 
-            sample = new GrassDeformationSample(this, previous, position,
+            var movement = position - previous;
+            movement.y = 0f;
+            if (movement.sqrMagnitude > 0.000001f)
+                lastDirection = movement.normalized;
+            if (lastDirection == Vector3.zero)
+            {
+                lastDirection = controller.transform.forward;
+                lastDirection.y = 0f;
+                lastDirection = lastDirection.sqrMagnitude > 0.000001f ? lastDirection.normalized : Vector3.forward;
+            }
+
+            sample = new GrassDeformationSample(this, previous, position, lastDirection,
                 Mathf.Max(bounds.extents.x, bounds.extents.z) * config.SourceRadiusMultiplier, config.SourceStrength);
             previousPosition = position;
             hasPreviousPosition = true;
@@ -71,15 +90,17 @@ namespace World.Grass
         public readonly GrassDeformationSource Source;
         public readonly Vector3 Previous;
         public readonly Vector3 Current;
+        public readonly Vector3 Direction;
         public readonly float Radius;
         public readonly float Strength;
 
         public GrassDeformationSample(GrassDeformationSource source, Vector3 previous,
-            Vector3 current, float radius, float strength)
+            Vector3 current, Vector3 direction, float radius, float strength)
         {
             Source = source;
             Previous = previous;
             Current = current;
+            Direction = direction;
             Radius = radius;
             Strength = strength;
         }

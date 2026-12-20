@@ -16,6 +16,8 @@ namespace World.Grass
         public float SourceRadiusMultiplier { get; private set; } = 1.6f;
         [field: SerializeField, Range(0f, 1f), Tooltip("Сила прижима игроком и NPC. Ноль отключает новые отпечатки; оставленные следы продолжают восстанавливаться.")]
         public float SourceStrength { get; private set; } = 1f;
+        [field: SerializeField, Min(0f), Tooltip("Сколько секунд трава сохраняет пригиб после последнего касания, прежде чем начать восстанавливаться.")]
+        public float HoldDuration { get; private set; } = 1f;
         [field: SerializeField, Min(0.05f), Tooltip("За сколько секунд оставленный след теряет половину силы. Восстановление продолжается и после выхода персонажа из области касания.")]
         public float RecoveryHalfLife { get; private set; } = 1.5f;
         [field: SerializeField, Min(0.05f), Tooltip("Скорость усиления прижима при новом касании. Не влияет на восстановление оставленного следа.")]
