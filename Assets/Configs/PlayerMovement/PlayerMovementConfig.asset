@@ -12,38 +12,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0f439477981b4e12ae25d477fe38147d, type: 3}
   m_Name: PlayerMovementConfig
   m_EditorClassIdentifier: Assembly-CSharp::Movement.PlayerMovementConfig
-  <ForwardSpeed>k__BackingField: 4.2
-  <BackwardSpeed>k__BackingField: 1.9
-  <StrafeSpeed>k__BackingField: 2.8
-  <WalkSpeedChangeRate>k__BackingField: 3.5
-  <WalkDecelerationRate>k__BackingField: 2.5
-  <RunForwardSpeed>k__BackingField: 7
-  <RunBackwardSpeed>k__BackingField: 5.5
-  <RunStrafeSpeed>k__BackingField: 6
-  <RunSpeedChangeRate>k__BackingField: 4.5
-  <RunDecelerationRate>k__BackingField: 2
-  <SprintForwardSpeed>k__BackingField: 9
+  <ForwardSpeed>k__BackingField: 1.5
+  <BackwardSpeed>k__BackingField: 0.8
+  <StrafeSpeed>k__BackingField: 1.15
+  <WalkSpeedChangeRate>k__BackingField: 3.25
+  <WalkDecelerationRate>k__BackingField: 2.25
+  <RunForwardSpeed>k__BackingField: 3.5
+  <RunBackwardSpeed>k__BackingField: 1.5
+  <RunStrafeSpeed>k__BackingField: 2
+  <RunSpeedChangeRate>k__BackingField: 4
+  <RunDecelerationRate>k__BackingField: 1.75
+  <SprintForwardSpeed>k__BackingField: 5
   <SprintSpeedChangeRate>k__BackingField: 2.5
   <SprintDecelerationRate>k__BackingField: 1.25
-  <SprintRotationSpeed>k__BackingField: 240
-  <WadingForwardSpeed>k__BackingField: 1.5
-  <WadingBackwardSpeed>k__BackingField: 0.7
-  <WadingStrafeSpeed>k__BackingField: 1
-  <WadingSpeedChangeRate>k__BackingField: 1.25
-  <WadingDecelerationRate>k__BackingField: 1
-  <SwimForwardSpeed>k__BackingField: 1.3
-  <SwimBackwardSpeed>k__BackingField: 0.5
-  <SwimStrafeSpeed>k__BackingField: 0.8
-  <SwimSpeedChangeRate>k__BackingField: 1.1
-  <SwimDecelerationRate>k__BackingField: 0.75
-  <SwimRunForwardSpeed>k__BackingField: 2
-  <SwimRunStrafeSpeed>k__BackingField: 1.2
-  <SwimRunSpeedChangeRate>k__BackingField: 1.8
-  <SwimRunDecelerationRate>k__BackingField: 1.25
-  <SwimRunSidewaysForwardSpeed>k__BackingField: 0.5
-  <SwimRunSidewaysRotationSpeed>k__BackingField: 15
-  <SwimSprintForwardSpeed>k__BackingField: 2.6
-  <SwimSprintStrafeSpeed>k__BackingField: 1.55
+  <SprintRotationSpeed>k__BackingField: 220
+  <WadingForwardSpeed>k__BackingField: 1
+  <WadingBackwardSpeed>k__BackingField: 0.55
+  <WadingStrafeSpeed>k__BackingField: 0.75
+  <WadingSpeedChangeRate>k__BackingField: 1.15
+  <WadingDecelerationRate>k__BackingField: 0.9
+  <SwimForwardSpeed>k__BackingField: 0.9
+  <SwimBackwardSpeed>k__BackingField: 0.375
+  <SwimStrafeSpeed>k__BackingField: 0.7
+  <SwimSpeedChangeRate>k__BackingField: 1
+  <SwimDecelerationRate>k__BackingField: 0.675
+  <SwimRunForwardSpeed>k__BackingField: 1.75
+  <SwimRunStrafeSpeed>k__BackingField: 1
+  <SwimRunSpeedChangeRate>k__BackingField: 1.6
+  <SwimRunDecelerationRate>k__BackingField: 1.05
+  <SwimRunSidewaysForwardSpeed>k__BackingField: 0.35
+  <SwimRunSidewaysRotationSpeed>k__BackingField: 12
+  <SwimSprintForwardSpeed>k__BackingField: 2.1
+  <SwimSprintStrafeSpeed>k__BackingField: 1.25
   <SwimSprintSpeedChangeRate>k__BackingField: 1
   <SwimSprintDecelerationRate>k__BackingField: 0.78
   <SwimSprintSidewaysForwardSpeed>k__BackingField: 0.5

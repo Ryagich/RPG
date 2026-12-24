@@ -13,6 +13,8 @@ namespace World.Grass
     public sealed class GrassDeformationField : IStartable, ILateTickable, IDisposable
     {
         private static readonly int FieldRectId = Shader.PropertyToID("_RpgGrassFieldRect");
+        private static readonly int TrailId = Shader.PropertyToID("_RpgGrassTrail");
+        private static readonly int RecoveryId = Shader.PropertyToID("_RpgGrassRecovery");
         private static readonly int FieldId = Shader.PropertyToID("_RpgGrassField");
         private static readonly int FieldTexelSizeId = Shader.PropertyToID("_RpgGrassField_TexelSize");
         private static readonly int BendId = Shader.PropertyToID("_RpgGrassBend");
@@ -62,13 +64,14 @@ namespace World.Grass
         private void Initialize()
         {
             var format = GraphicsFormat.R16G16B16A16_SFloat;
-            var holdFormat = GraphicsFormat.R16_SFloat;
+            var holdFormat = GraphicsFormat.R32G32_SFloat;
             if (config.Compute == null || config.GrassShader == null
                 || !SystemInfo.supportsComputeShaders
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.LoadStore)
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.Sample)
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.Linear)
-                || !SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.LoadStore))
+                || !SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.LoadStore)
+                || !SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.Sample))
             {
                 initializationFailed = true;
                 Debug.LogWarning("Grass deformation is unavailable: compute, shader, or required texture format support is missing. Grass keeps its normal wind animation.");
@@ -108,7 +111,7 @@ namespace World.Grass
                 useMipMap = false,
                 autoGenerateMips = false,
                 wrapMode = TextureWrapMode.Clamp,
-                filterMode = format == GraphicsFormat.R16_SFloat ? FilterMode.Point : FilterMode.Bilinear,
+                filterMode = format == GraphicsFormat.R32G32_SFloat ? FilterMode.Point : FilterMode.Bilinear,
                 hideFlags = HideFlags.HideAndDontSave
             };
             if (texture.Create()) return texture;
@@ -177,6 +180,7 @@ namespace World.Grass
             compute.SetFloat("_DeltaTime", deltaTime);
             compute.SetFloat("_RecoveryRate", Mathf.Log(2f) / Mathf.Max(0.05f, config.RecoveryHalfLife));
             compute.SetFloat("_HoldDuration", Mathf.Max(0f, config.HoldDuration));
+            compute.SetFloat("_RecoveryFrequency", Mathf.Max(0f, config.RecoveryFrequency) * 2f * Mathf.PI);
             compute.SetFloat("_PressResponse", 1f - Mathf.Exp(-Mathf.Max(0.05f, config.PressSpeed) * deltaTime));
             compute.SetFloat("_HeightTolerance", Mathf.Max(0.05f, config.HeightTolerance));
             compute.SetInt("_SourceCount", selectedCount);
@@ -194,6 +198,9 @@ namespace World.Grass
             hasHistory = true;
             publishedOwner = this;
             Shader.SetGlobalTexture(FieldId, previousField);
+            Shader.SetGlobalTexture(TrailId, previousHold);
+            Shader.SetGlobalVector(RecoveryId, new Vector4(Mathf.Max(0f, config.HoldDuration),
+                Mathf.Max(0f, config.RecoveryFrequency) * 2f * Mathf.PI, 0f, 0f));
             Shader.SetGlobalVector(FieldTexelSizeId, new Vector4(1f / resolution, 1f / resolution, resolution, resolution));
             Shader.SetGlobalVector(FieldRectId, new Vector4(originCell.x * texelSize,
                 originCell.y * texelSize, 1f / worldSize, 1f));
@@ -272,6 +279,7 @@ namespace World.Grass
             if (publishedOwner != this) return;
             Shader.SetGlobalVector(FieldRectId, Vector4.zero);
             Shader.SetGlobalTexture(FieldId, null);
+            Shader.SetGlobalTexture(TrailId, null);
             publishedOwner = null;
         }
 

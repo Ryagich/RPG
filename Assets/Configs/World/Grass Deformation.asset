@@ -20,8 +20,11 @@ MonoBehaviour:
   <EntitySlots>k__BackingField: 16
   <SourceRadiusMultiplier>k__BackingField: 5
   <SourceStrength>k__BackingField: 1
-  <HoldDuration>k__BackingField: 1
-  <RecoveryHalfLife>k__BackingField: 1.5
+  <StationaryStrength>k__BackingField: 0.45
+  <SpeedForMaxStrength>k__BackingField: 4
+  <HoldDuration>k__BackingField: 0
+  <RecoveryHalfLife>k__BackingField: 1
+  <RecoveryFrequency>k__BackingField: 0.8
   <PressSpeed>k__BackingField: 7
   <SelectionHysteresis>k__BackingField: 0.75
   <MaxSweepDistance>k__BackingField: 3

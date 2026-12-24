@@ -2,8 +2,8 @@
 
 Texture2D<float4> _PreviousField;
 RWTexture2D<float4> _NextField;
-Texture2D<float> _PreviousHold;
-RWTexture2D<float> _NextHold;
+Texture2D<float2> _PreviousHold;
+RWTexture2D<float2> _NextHold;
 // xyz = previous/current foot position, w = radius/strength.
 float4 _SourcePrevious[64];
 float4 _SourceCurrent[64];
@@ -16,6 +16,7 @@ float4 _FieldOrigin; // xy = world XZ minimum, z = world metres per texel
 float _DeltaTime;
 float _RecoveryRate;
 float _HoldDuration;
+float _RecoveryFrequency;
 float _PressResponse;
 float _HeightTolerance;
 
@@ -25,13 +26,17 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     if (any(id.xy >= (uint)_Resolution)) return;
     int2 historyPixel = (int2)id.xy + _HistoryOffset;
     float4 field = 0;
-    float hold = 0;
+    // Contact height and rising height encode time since the last contact.
+    float2 trail = 0;
     if (!_ClearHistory && all(historyPixel >= 0) && all(historyPixel < _Resolution))
     {
-        hold = _PreviousHold.Load(int3(historyPixel, 0));
-        float recoveryTime = max(0, _DeltaTime - hold);
-        field = _PreviousField.Load(int3(historyPixel, 0)) * exp(-_RecoveryRate * recoveryTime);
-        hold = max(0, hold - _DeltaTime);
+        field = _PreviousField.Load(int3(historyPixel, 0));
+        trail = _PreviousHold.Load(int3(historyPixel, 0));
+        float oldAge = max(0, trail.y - trail.x);
+        float newAge = oldAge + _DeltaTime;
+        float recoveryTime = max(0, newAge - _HoldDuration) - max(0, oldAge - _HoldDuration);
+        field *= exp(-_RecoveryRate * recoveryTime);
+        trail.y = trail.x + newAge;
     }
 
     float2 position = _FieldOrigin.xy + (id.xy + 0.5) * _FieldOrigin.z;
@@ -39,6 +44,7 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     float totalWeight = 0;
     float pressure = 0;
     float heightSum = 0;
+    bool contacted = false;
     float dominantHeight = field.b > 0.001 ? field.a / field.b : 0;
     bool hasHeight = field.b > 0.001;
     for (int i = 0; i < _SourceCount; ++i)
@@ -58,7 +64,7 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         {
             if (weight <= max(field.b, pressure)) continue;
             field = 0;
-            hold = 0;
+            trail = 0;
             directionSum = 0;
             totalWeight = pressure = heightSum = 0;
         }
@@ -74,25 +80,32 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         heightSum += height * weight;
         totalWeight += weight;
         pressure = max(pressure, weight);
-        hold = _HoldDuration;
+        contacted = true;
     }
 
-    // A receding contact has a weaker falloff than the footprint it just left.
-    // It must not erase or reverse that footprint at the much faster press rate.
-    // Only recovery above can relax existing pressure; new contacts reinforce it.
-    if (totalWeight > 0 && pressure > field.b)
+    if (contacted)
     {
-        // RG and A are premultiplied by pressure: filtering at the edge of a footprint
-        // must not interpolate contact height toward world zero.
-        float4 target = float4(directionSum / totalWeight * pressure, pressure,
-            heightSum / totalWeight * pressure);
-        field = lerp(field, target, _PressResponse);
+        // Preserve the visible oscillation before restarting the contact clock.
+        // Otherwise a new touch snaps a recovering blade back to the first phase.
+        float age = max(0, trail.y - trail.x - _HoldDuration);
+        field.rg *= cos(age * _RecoveryFrequency);
+        float height = heightSum / totalWeight;
+        trail = height.xx;
+        // Only stronger pressure increases the envelope. Direction changes are
+        // blended separately and scaled by contact strength, including weak edges.
+        float newPressure = lerp(field.b, max(field.b, pressure), _PressResponse);
+        float influence = _PressResponse * saturate(pressure / max(field.b, 0.001));
+        float2 targetDirection = directionSum / totalWeight * newPressure;
+        field.rg = lerp(field.rg, targetDirection, influence);
+        float oldHeight = field.b > 0.001 ? field.a / field.b : height;
+        field.a = lerp(oldHeight, height, influence) * newPressure;
+        field.b = newPressure;
     }
     if (field.b < 0.001)
     {
         field = 0;
-        hold = 0;
+        trail = 0;
     }
     _NextField[id.xy] = field;
-    _NextHold[id.xy] = hold;
+    _NextHold[id.xy] = trail;
 }

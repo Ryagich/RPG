@@ -6,11 +6,14 @@ using UnityEngine;
 // The source FBX remains unchanged; this data is regenerated on model import.
 internal sealed class CropFieldFlowerPivotImporter : AssetPostprocessor
 {
-    private const string ModelPath = "Assets/Content/PolygonNatureBiomes/PNB_Meadow_Forest/Models/SM_Env_CropField_Clump_02.fbx";
+    private const string ModelDirectory = "Assets/Content/PolygonNatureBiomes/PNB_Meadow_Forest/Models/";
+
+    public override uint GetVersion() => 2;
 
     private void OnPostprocessModel(GameObject root)
     {
-        if (assetPath != ModelPath) return;
+        if (assetPath != ModelDirectory + "SM_Env_CropField_Clump_01.fbx" &&
+            assetPath != ModelDirectory + "SM_Env_CropField_Clump_02.fbx") return;
         foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
         {
             var mesh = filter.sharedMesh;

@@ -68,6 +68,9 @@ namespace World.Grass
 
             var movement = position - previous;
             movement.y = 0f;
+            float speed = Time.deltaTime > 0f ? movement.magnitude / Time.deltaTime : 0f;
+            float speedFactor = Mathf.Clamp01(speed / Mathf.Max(0.1f, config.SpeedForMaxStrength));
+            float strength = config.SourceStrength * Mathf.Lerp(Mathf.Clamp01(config.StationaryStrength), 1f, speedFactor);
             if (movement.sqrMagnitude > 0.000001f)
                 lastDirection = movement.normalized;
             if (lastDirection == Vector3.zero)
@@ -78,7 +81,7 @@ namespace World.Grass
             }
 
             sample = new GrassDeformationSample(this, previous, position, lastDirection,
-                Mathf.Max(bounds.extents.x, bounds.extents.z) * config.SourceRadiusMultiplier, config.SourceStrength);
+                Mathf.Max(bounds.extents.x, bounds.extents.z) * config.SourceRadiusMultiplier, strength);
             previousPosition = position;
             hasPreviousPosition = true;
             return true;
