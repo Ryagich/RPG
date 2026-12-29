@@ -22,7 +22,7 @@ MonoBehaviour:
   <RunStrafeSpeed>k__BackingField: 2
   <RunSpeedChangeRate>k__BackingField: 4
   <RunDecelerationRate>k__BackingField: 1.75
-  <SprintForwardSpeed>k__BackingField: 5
+  <SprintForwardSpeed>k__BackingField: 7
   <SprintSpeedChangeRate>k__BackingField: 2.5
   <SprintDecelerationRate>k__BackingField: 1.25
   <SprintRotationSpeed>k__BackingField: 220
