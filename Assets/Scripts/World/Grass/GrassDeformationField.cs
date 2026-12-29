@@ -14,8 +14,10 @@ namespace World.Grass
     {
         private static readonly int FieldRectId = Shader.PropertyToID("_RpgGrassFieldRect");
         private static readonly int TrailId = Shader.PropertyToID("_RpgGrassTrail");
+        private static readonly int CenterPhaseId = Shader.PropertyToID("_RpgGrassCenterPhase");
         private static readonly int RecoveryId = Shader.PropertyToID("_RpgGrassRecovery");
         private static readonly int FieldId = Shader.PropertyToID("_RpgGrassField");
+        private static readonly int VisibleFieldId = Shader.PropertyToID("_RpgGrassVisibleField");
         private static readonly int FieldTexelSizeId = Shader.PropertyToID("_RpgGrassField_TexelSize");
         private static readonly int BendId = Shader.PropertyToID("_RpgGrassBend");
         private static GrassDeformationField publishedOwner;
@@ -31,8 +33,11 @@ namespace World.Grass
         private readonly List<Material> materials = new();
         private RenderTexture previousField;
         private RenderTexture nextField;
+        private RenderTexture visibleField;
         private RenderTexture previousHold;
         private RenderTexture nextHold;
+        private RenderTexture previousCenterPhase;
+        private RenderTexture nextCenterPhase;
         private ComputeShader compute;
         private int kernel;
         private int resolution;
@@ -43,6 +48,7 @@ namespace World.Grass
         private bool hasHistory;
         private bool ready;
         private bool initializationFailed;
+        private bool trailSupportsLinear;
         private Vector3 lastAnchorPosition;
 
         public int ActiveSourceCount => selectedCount;
@@ -80,14 +86,18 @@ namespace World.Grass
 
             resolution = Mathf.Clamp(config.Resolution, 32, SystemInfo.maxTextureSize);
             worldSize = Mathf.Max(4f, config.WorldSize);
+            trailSupportsLinear = SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.Linear);
             try
             {
                 compute = Object.Instantiate(config.Compute);
                 kernel = compute.FindKernel("UpdateField");
                 previousField = CreateTexture("Grass deformation history", format);
                 nextField = CreateTexture("Grass deformation output", format);
+                visibleField = CreateTexture("Grass visible deformation", format);
                 previousHold = CreateTexture("Grass hold history", holdFormat);
                 nextHold = CreateTexture("Grass hold output", holdFormat);
+                previousCenterPhase = CreateTexture("Grass centre phase history", holdFormat);
+                nextCenterPhase = CreateTexture("Grass centre phase output", holdFormat);
                 ExpandRenderBounds(default, allLoadedScenes: true);
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 ready = true;
@@ -170,7 +180,8 @@ namespace World.Grass
                 var sample = selected[i];
                 previousData[i] = new Vector4(sample.Previous.x, sample.Previous.y, sample.Previous.z, sample.Radius);
                 currentData[i] = new Vector4(sample.Current.x, sample.Current.y, sample.Current.z, sample.Strength);
-                directionData[i] = new Vector4(sample.Direction.x, sample.Direction.z, 0f, 0f);
+                directionData[i] = new Vector4(sample.Direction.x, sample.Direction.z,
+                    sample.BodyRadius * Mathf.Max(0.1f, config.CenterRadiusMultiplier), sample.BodyRadius);
             }
 
             compute.SetInt("_Resolution", resolution);
@@ -183,24 +194,36 @@ namespace World.Grass
             compute.SetFloat("_RecoveryFrequency", Mathf.Max(0f, config.RecoveryFrequency) * 2f * Mathf.PI);
             compute.SetFloat("_PressResponse", 1f - Mathf.Exp(-Mathf.Max(0.05f, config.PressSpeed) * deltaTime));
             compute.SetFloat("_HeightTolerance", Mathf.Max(0.05f, config.HeightTolerance));
+            compute.SetFloat("_CenterStrength", Mathf.Clamp01(config.SourceStrength));
+            compute.SetFloat("_CenterDirectionResponse", Mathf.Clamp01(config.CenterDirectionResponse));
+            compute.SetFloat("_RecontactTurnSpeed", Mathf.Max(0f, config.RecontactTurnSpeed) * Mathf.Deg2Rad);
+            compute.SetFloat("_DirectionRetentionStrength", Mathf.Clamp(config.DirectionRetentionStrength, 0.001f, 1f));
+            compute.SetFloat("_SpeedForMaxStrength", Mathf.Max(0.1f, config.SpeedForMaxStrength));
             compute.SetInt("_SourceCount", selectedCount);
             compute.SetVectorArray("_SourcePrevious", previousData);
             compute.SetVectorArray("_SourceCurrent", currentData);
             compute.SetVectorArray("_SourceDirection", directionData);
             compute.SetTexture(kernel, "_PreviousField", previousField);
             compute.SetTexture(kernel, "_NextField", nextField);
+            compute.SetTexture(kernel, "_NextVisibleField", visibleField);
             compute.SetTexture(kernel, "_PreviousHold", previousHold);
             compute.SetTexture(kernel, "_NextHold", nextHold);
+            compute.SetTexture(kernel, "_PreviousCenterPhase", previousCenterPhase);
+            compute.SetTexture(kernel, "_NextCenterPhase", nextCenterPhase);
             // Ordered on the graphics queue, before all cameras and shadow rendering.
             compute.Dispatch(kernel, (resolution + 7) / 8, (resolution + 7) / 8, 1);
             (previousField, nextField) = (nextField, previousField);
             (previousHold, nextHold) = (nextHold, previousHold);
+            (previousCenterPhase, nextCenterPhase) = (nextCenterPhase, previousCenterPhase);
             hasHistory = true;
             publishedOwner = this;
             Shader.SetGlobalTexture(FieldId, previousField);
+            Shader.SetGlobalTexture(VisibleFieldId, visibleField);
             Shader.SetGlobalTexture(TrailId, previousHold);
+            Shader.SetGlobalTexture(CenterPhaseId, previousCenterPhase);
             Shader.SetGlobalVector(RecoveryId, new Vector4(Mathf.Max(0f, config.HoldDuration),
-                Mathf.Max(0f, config.RecoveryFrequency) * 2f * Mathf.PI, 0f, 0f));
+                Mathf.Max(0f, config.RecoveryFrequency) * 2f * Mathf.PI,
+                trailSupportsLinear ? 1f : 0f, Mathf.Clamp01(config.CenterFlattening)));
             Shader.SetGlobalVector(FieldTexelSizeId, new Vector4(1f / resolution, 1f / resolution, resolution, resolution));
             Shader.SetGlobalVector(FieldRectId, new Vector4(originCell.x * texelSize,
                 originCell.y * texelSize, 1f / worldSize, 1f));
@@ -255,6 +278,7 @@ namespace World.Grass
             // One scan at startup / scene load, never per frame. Shader displacement can
             // extend beyond authored mesh bounds; preserve original overrides for cleanup.
             var margin = new Vector3(config.HorizontalBend, config.DownwardBend, config.HorizontalBend);
+            float extraDown = Mathf.Max(0f, config.MaxBladeHeight + config.HeightTolerance - margin.y);
             foreach (var renderer in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (!allLoadedScenes && renderer.gameObject.scene != scene) continue;
@@ -270,6 +294,10 @@ namespace World.Grass
                     Vector3.Dot(new Vector3(Mathf.Abs(inverse.m00), Mathf.Abs(inverse.m01), Mathf.Abs(inverse.m02)), margin),
                     Vector3.Dot(new Vector3(Mathf.Abs(inverse.m10), Mathf.Abs(inverse.m11), Mathf.Abs(inverse.m12)), margin),
                     Vector3.Dot(new Vector3(Mathf.Abs(inverse.m20), Mathf.Abs(inverse.m21), Mathf.Abs(inverse.m22)), margin));
+                // Central compression only adds downward displacement; avoid expanding upward too.
+                var halfExtraDown = inverse.MultiplyVector(Vector3.down * (extraDown * 0.5f));
+                bounds.center += halfExtraDown;
+                bounds.extents += new Vector3(Mathf.Abs(halfExtraDown.x), Mathf.Abs(halfExtraDown.y), Mathf.Abs(halfExtraDown.z));
                 renderer.localBounds = bounds;
             }
         }
@@ -279,7 +307,9 @@ namespace World.Grass
             if (publishedOwner != this) return;
             Shader.SetGlobalVector(FieldRectId, Vector4.zero);
             Shader.SetGlobalTexture(FieldId, null);
+            Shader.SetGlobalTexture(VisibleFieldId, null);
             Shader.SetGlobalTexture(TrailId, null);
+            Shader.SetGlobalTexture(CenterPhaseId, null);
             publishedOwner = null;
         }
 
@@ -305,11 +335,16 @@ namespace World.Grass
             selectedCount = 0;
             Release(previousField);
             Release(nextField);
+            Release(visibleField);
             Release(previousHold);
             Release(nextHold);
+            Release(previousCenterPhase);
+            Release(nextCenterPhase);
             if (compute != null) Object.Destroy(compute);
             previousField = nextField = null;
+            visibleField = null;
             previousHold = nextHold = null;
+            previousCenterPhase = nextCenterPhase = null;
             compute = null;
         }
 

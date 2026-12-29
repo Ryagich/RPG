@@ -23,7 +23,7 @@ namespace World.Grass
         public float SourceStrength { get; private set; } = 1f;
         [field: SerializeField, Range(0f, 1f), Tooltip("Доля силы прижима, когда персонаж стоит на месте. При движении сила плавно возрастает от этого значения до Source Strength.")]
         public float StationaryStrength { get; private set; } = 0.45f;
-        [field: SerializeField, Min(0.1f), Tooltip("Горизонтальная скорость в метрах в секунду, при которой достигается полная сила прижима. Более высокие скорости не увеличивают силу сверх Source Strength.")]
+        [field: SerializeField, Min(0.1f), Tooltip("Горизонтальная скорость в метрах в секунду, при которой достигается полная сила прижима. Также задаёт масштаб скорости повторного касания для изменения направления травы.")]
         public float SpeedForMaxStrength { get; private set; } = 4f;
         [field: SerializeField, Min(0f), Tooltip("Сколько секунд трава сохраняет пригиб после последнего касания, прежде чем начать восстанавливаться.")]
         public float HoldDuration { get; private set; } = 1f;
@@ -41,6 +41,16 @@ namespace World.Grass
         public float HorizontalBend { get; private set; } = 0.45f;
         [field: SerializeField, Min(0f), Tooltip("Множитель опускания травы при горизонтальном изгибе. Ноль оставляет только смещение вбок; значение 1 даёт полное рассчитанное опускание. Значения выше 1 не усиливают эффект.")]
         public float DownwardBend { get; private set; } = 0.65f;
+        [field: SerializeField, Range(0f, 1f), Tooltip("Дополнительное прижатие травы к земле под центром персонажа, независимо от его скорости. Ноль отключает этот эффект, единица даёт максимальный прижим. На силу также влияет Source Strength.")]
+        public float CenterFlattening { get; private set; } = 1f;
+        [field: SerializeField, Min(0.1f), Tooltip("Радиус дополнительного прижатия вокруг центра персонажа, в радиусах его капсулы. Прижим максимален в центре и плавно сходит на нет к краю; его область не выходит за общий радиус следа.")]
+        public float CenterRadiusMultiplier { get; private set; } = 2f;
+        [field: SerializeField, Range(0f, 1f), Tooltip("Скорость смены направления уже прижатой травы в центре персонажа относительно Press Speed. Ноль удерживает направление в центре, единица убирает дополнительное замедление. К краю области прижатия замедление плавно исчезает; сила прижима меняется независимо.")]
+        public float CenterDirectionResponse { get; private set; } = 0.12f;
+        [field: SerializeField, Min(0f), Tooltip("Максимальная скорость смены направления сильно пригнутой травы при повторном касании, в градусах в секунду. Слабое или медленное касание действует мягче; ноль удерживает её прежнее направление.")]
+        public float RecontactTurnSpeed { get; private set; } = 120f;
+        [field: SerializeField, Range(0.001f, 1f), Tooltip("Сила пригиба, при которой трава полностью удерживает прежнее направление. Более слабый пригиб быстрее подстраивается под движение персонажа; переход между режимами плавный.")]
+        public float DirectionRetentionStrength { get; private set; } = 0.25f;
         [field: SerializeField, Min(0.05f), Tooltip("Допуск по высоте в метрах. Помогает разделять следы на разных уровнях и плавно ограничивает деформацию у нижней и верхней границ области действия по высоте.")]
         public float HeightTolerance { get; private set; } = 0.3f;
         [field: SerializeField, Min(0.1f), Tooltip("Высота над уровнем контакта в метрах, до которой действует деформация. Выше этой высоты влияние плавно ослабевает на расстоянии Height Tolerance.")]

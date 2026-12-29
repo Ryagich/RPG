@@ -80,8 +80,9 @@ namespace World.Grass
                 lastDirection = lastDirection.sqrMagnitude > 0.000001f ? lastDirection.normalized : Vector3.forward;
             }
 
+            float bodyRadius = Mathf.Max(bounds.extents.x, bounds.extents.z);
             sample = new GrassDeformationSample(this, previous, position, lastDirection,
-                Mathf.Max(bounds.extents.x, bounds.extents.z) * config.SourceRadiusMultiplier, strength);
+                bodyRadius * config.SourceRadiusMultiplier, bodyRadius, strength);
             previousPosition = position;
             hasPreviousPosition = true;
             return true;
@@ -95,16 +96,18 @@ namespace World.Grass
         public readonly Vector3 Current;
         public readonly Vector3 Direction;
         public readonly float Radius;
+        public readonly float BodyRadius;
         public readonly float Strength;
 
         public GrassDeformationSample(GrassDeformationSource source, Vector3 previous,
-            Vector3 current, Vector3 direction, float radius, float strength)
+            Vector3 current, Vector3 direction, float radius, float bodyRadius, float strength)
         {
             Source = source;
             Previous = previous;
             Current = current;
             Direction = direction;
             Radius = radius;
+            BodyRadius = bodyRadius;
             Strength = strength;
         }
     }
