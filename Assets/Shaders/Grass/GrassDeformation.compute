@@ -2,8 +2,8 @@
 Texture2D<float4> _PreviousField;
 RWTexture2D<float4> _NextField;
 RWTexture2D<float4> _NextVisibleField;
-Texture2D<float2> _PreviousHold;
-RWTexture2D<float2> _NextHold;
+Texture2D<float4> _PreviousHold;
+RWTexture2D<float4> _NextHold;
 Texture2D<float2> _PreviousCenterPhase;
 RWTexture2D<float2> _NextCenterPhase;
 // xyz = previous/current foot position, w = radius/strength.
@@ -16,9 +16,13 @@ int2 _HistoryOffset;
 int _ClearHistory;
 float4 _FieldOrigin; // xy = world XZ minimum, z = world metres per texel
 float _DeltaTime;
-float _RecoveryRate;
-float _HoldDuration;
+float _RecoveryHalfLife;
+float _MaxRecoveryHalfLife;
+float _RecoverySlowdownContactTime;
+float _HoldTimeMultiplier;
+float _MaxHoldDuration;
 float _RecoveryFrequency;
+float _MinRecoveryFrequency;
 float _PressResponse;
 float _HeightTolerance;
 float _CenterStrength;
@@ -26,6 +30,14 @@ float _CenterDirectionResponse;
 float _RecontactTurnSpeed;
 float _DirectionRetentionStrength;
 float _SpeedForMaxStrength;
+
+void RpgGrassRecoveryParameters(float contactTime, out float rate, out float frequency)
+{
+    float influence = saturate(abs(contactTime) / _RecoverySlowdownContactTime);
+    float halfLife = lerp(_RecoveryHalfLife, _MaxRecoveryHalfLife, influence);
+    rate = 0.69314718 / halfLife;
+    frequency = lerp(_RecoveryFrequency, _MinRecoveryFrequency, influence);
+}
 
 // A nearly cancelled direction must not be magnified during recovery.
 float RpgGrassRecoveryDirectionConfidence(float2 direction, float pressure, float recoveryProgress)
@@ -41,11 +53,13 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     if (any(id.xy >= (uint)_Resolution)) return;
     int2 historyPixel = (int2)id.xy + _HistoryOffset;
     float4 field = 0;
-    // x = time since contact, y = central compression envelope.
-    float2 trail = 0;
+    // x = time since contact, y = central compression envelope,
+    // z = accumulated hold duration; abs(w) = contact time, positive while contacted.
+    float4 trail = 0;
     // Phase and recovery progress are premultiplied by compression for filtering.
     float centerPhase = 1;
     float previousAge = 0;
+    float recoveryRate, recoveryFrequency;
     if (!_ClearHistory && all(historyPixel >= 0) && all(historyPixel < _Resolution))
     {
         field = _PreviousField.Load(int3(historyPixel, 0));
@@ -55,10 +69,13 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         float oldAge = max(0, trail.x);
         previousAge = oldAge;
         float newAge = oldAge + _DeltaTime;
-        float recoveryTime = max(0, newAge - _HoldDuration) - max(0, oldAge - _HoldDuration);
-        float recovery = exp(-_RecoveryRate * recoveryTime);
+        trail.z = min(trail.z, _MaxHoldDuration);
+        float recoveryTime = max(0, newAge - trail.z) - max(0, oldAge - trail.z);
+        RpgGrassRecoveryParameters(trail.w, recoveryRate, recoveryFrequency);
+        float recovery = exp(-recoveryRate * recoveryTime);
         field *= recovery;
-        trail = float2(newAge, trail.y * recovery);
+        trail.x = newAge;
+        trail.y *= recovery;
     }
 
     float2 position = _FieldOrigin.xy + (id.xy + 0.5) * _FieldOrigin.z;
@@ -70,13 +87,14 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     float centerPressure = 0;
     float heightSum = 0;
     bool contacted = false;
+    RpgGrassRecoveryParameters(trail.w, recoveryRate, recoveryFrequency);
     // Use the visible bend, including the current recovery phase, so weak or
     // nearly recovered grass can follow an approaching character in time.
     float directionRetention = 0;
     if (_SourceCount > 0 && field.b > 0.001)
     {
-        float recoveryAge = max(0, trail.x - _HoldDuration);
-        float visibleBend = length(field.rg) * abs(cos(recoveryAge * _RecoveryFrequency));
+        float recoveryAge = max(0, trail.x - trail.z);
+        float visibleBend = length(field.rg) * abs(cos(recoveryAge * recoveryFrequency));
         directionRetention = smoothstep(0, _DirectionRetentionStrength, visibleBend);
     }
     float dominantHeight = field.b > 0.001 ? field.a / field.b : 0;
@@ -99,6 +117,7 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
             if (weight <= max(field.b, pressure)) continue;
             field = 0;
             trail = 0;
+            RpgGrassRecoveryParameters(trail.w, recoveryRate, recoveryFrequency);
             centerPhase = 1;
             directionRetention = 0;
             directionSum = 0;
@@ -147,11 +166,11 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     {
         // Preserve the visible oscillation before restarting the contact clock.
         // Otherwise a new touch snaps a recovering blade back to the first phase.
-        float age = max(0, trail.x - _HoldDuration);
-        float oscillation = cos(age * _RecoveryFrequency);
+        float age = max(0, trail.x - trail.z);
+        float oscillation = cos(age * recoveryFrequency);
         bool hasPreviousBend = field.b > 0.001;
         bool renewedContact = hasPreviousBend && previousAge > 0;
-        float recontactProgress = 1 - exp(-_RecoveryRate * age);
+        float recontactProgress = 1 - exp(-recoveryRate * age);
         float directionConfidence = renewedContact
             ? RpgGrassRecoveryDirectionConfidence(field.rg, field.b, recontactProgress) : 1;
         field.rg *= oscillation;
@@ -160,7 +179,10 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         else if (renewedContact)
             centerPhase *= abs(oscillation) * directionConfidence;
         float height = heightSum / totalWeight;
+        trail.z = min((trail.w > 0 ? trail.z : 0) + _DeltaTime * _HoldTimeMultiplier,
+            _MaxHoldDuration);
         trail.x = 0;
+        trail.w = min((trail.w > 0 ? trail.w : 0) + _DeltaTime, _RecoverySlowdownContactTime);
         trail.y = lerp(trail.y, max(trail.y, centerPressure), _PressResponse);
         // Resume full central response gradually after a renewed touch. The
         // first frame preserves the visible position before the clock reset.
@@ -212,6 +234,10 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         field.a = lerp(oldHeight, height, influence) * newPressure;
         field.b = newPressure;
     }
+    else
+    {
+        trail.w = -abs(trail.w);
+    }
     if (field.b < 0.001)
     {
         field = 0;
@@ -222,10 +248,11 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     _NextHold[id.xy] = trail;
     // Project each texel to its visible recovery phase before the renderer
     // filters neighbouring texels. Their contact clocks can differ.
-    float renderAge = max(0, trail.x - _HoldDuration);
-    float renderOscillation = cos(renderAge * _RecoveryFrequency);
+    float renderAge = max(0, trail.x - trail.z);
+    RpgGrassRecoveryParameters(trail.w, recoveryRate, recoveryFrequency);
+    float renderOscillation = cos(renderAge * recoveryFrequency);
     float recoveryProgress = trail.y > 0.00001
-        ? 1 - exp(-_RecoveryRate * renderAge) : 0;
+        ? 1 - exp(-recoveryRate * renderAge) : 0;
     float renderConfidence = RpgGrassRecoveryDirectionConfidence(field.rg, field.b, recoveryProgress);
     _NextCenterPhase[id.xy] = float2(centerPhase, centerPhase * abs(renderOscillation) * renderConfidence) * trail.y;
     _NextVisibleField[id.xy] = float4(field.rg * renderOscillation, 0, 0);

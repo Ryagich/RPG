@@ -70,14 +70,17 @@ namespace World.Grass
         private void Initialize()
         {
             var format = GraphicsFormat.R16G16B16A16_SFloat;
-            var holdFormat = GraphicsFormat.R32G32_SFloat;
+            var holdFormat = GraphicsFormat.R32G32B32A32_SFloat;
+            var phaseFormat = GraphicsFormat.R32G32_SFloat;
             if (config.Compute == null || config.GrassShader == null
                 || !SystemInfo.supportsComputeShaders
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.LoadStore)
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.Sample)
                 || !SystemInfo.IsFormatSupported(format, GraphicsFormatUsage.Linear)
                 || !SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.LoadStore)
-                || !SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.Sample))
+                || !SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.Sample)
+                || !SystemInfo.IsFormatSupported(phaseFormat, GraphicsFormatUsage.LoadStore)
+                || !SystemInfo.IsFormatSupported(phaseFormat, GraphicsFormatUsage.Sample))
             {
                 initializationFailed = true;
                 Debug.LogWarning("Grass deformation is unavailable: compute, shader, or required texture format support is missing. Grass keeps its normal wind animation.");
@@ -86,7 +89,8 @@ namespace World.Grass
 
             resolution = Mathf.Clamp(config.Resolution, 32, SystemInfo.maxTextureSize);
             worldSize = Mathf.Max(4f, config.WorldSize);
-            trailSupportsLinear = SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.Linear);
+            trailSupportsLinear = SystemInfo.IsFormatSupported(holdFormat, GraphicsFormatUsage.Linear)
+                                  && SystemInfo.IsFormatSupported(phaseFormat, GraphicsFormatUsage.Linear);
             try
             {
                 compute = Object.Instantiate(config.Compute);
@@ -96,8 +100,8 @@ namespace World.Grass
                 visibleField = CreateTexture("Grass visible deformation", format);
                 previousHold = CreateTexture("Grass hold history", holdFormat);
                 nextHold = CreateTexture("Grass hold output", holdFormat);
-                previousCenterPhase = CreateTexture("Grass centre phase history", holdFormat);
-                nextCenterPhase = CreateTexture("Grass centre phase output", holdFormat);
+                previousCenterPhase = CreateTexture("Grass centre phase history", phaseFormat);
+                nextCenterPhase = CreateTexture("Grass centre phase output", phaseFormat);
                 ExpandRenderBounds(default, allLoadedScenes: true);
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 ready = true;
@@ -121,7 +125,7 @@ namespace World.Grass
                 useMipMap = false,
                 autoGenerateMips = false,
                 wrapMode = TextureWrapMode.Clamp,
-                filterMode = format == GraphicsFormat.R32G32_SFloat ? FilterMode.Point : FilterMode.Bilinear,
+                filterMode = format == GraphicsFormat.R16G16B16A16_SFloat ? FilterMode.Bilinear : FilterMode.Point,
                 hideFlags = HideFlags.HideAndDontSave
             };
             if (texture.Create()) return texture;
@@ -189,9 +193,15 @@ namespace World.Grass
             compute.SetInt("_ClearHistory", clear ? 1 : 0);
             compute.SetVector("_FieldOrigin", new Vector4(originCell.x * texelSize, originCell.y * texelSize, texelSize, 0));
             compute.SetFloat("_DeltaTime", deltaTime);
-            compute.SetFloat("_RecoveryRate", Mathf.Log(2f) / Mathf.Max(0.05f, config.RecoveryHalfLife));
-            compute.SetFloat("_HoldDuration", Mathf.Max(0f, config.HoldDuration));
-            compute.SetFloat("_RecoveryFrequency", Mathf.Max(0f, config.RecoveryFrequency) * 2f * Mathf.PI);
+            float recoveryHalfLife = Mathf.Max(0.05f, config.RecoveryHalfLife);
+            float recoveryFrequency = Mathf.Max(0f, config.RecoveryFrequency);
+            compute.SetFloat("_RecoveryHalfLife", recoveryHalfLife);
+            compute.SetFloat("_MaxRecoveryHalfLife", Mathf.Max(recoveryHalfLife, config.MaxRecoveryHalfLife));
+            compute.SetFloat("_RecoverySlowdownContactTime", Mathf.Max(0.05f, config.RecoverySlowdownContactTime));
+            compute.SetFloat("_HoldTimeMultiplier", Mathf.Max(0f, config.HoldTimeMultiplier));
+            compute.SetFloat("_MaxHoldDuration", Mathf.Max(0f, config.MaxHoldDuration));
+            compute.SetFloat("_RecoveryFrequency", recoveryFrequency * 2f * Mathf.PI);
+            compute.SetFloat("_MinRecoveryFrequency", Mathf.Clamp(config.MinRecoveryFrequency, 0f, recoveryFrequency) * 2f * Mathf.PI);
             compute.SetFloat("_PressResponse", 1f - Mathf.Exp(-Mathf.Max(0.05f, config.PressSpeed) * deltaTime));
             compute.SetFloat("_HeightTolerance", Mathf.Max(0.05f, config.HeightTolerance));
             compute.SetFloat("_CenterStrength", Mathf.Clamp01(config.SourceStrength));
@@ -221,7 +231,7 @@ namespace World.Grass
             Shader.SetGlobalTexture(VisibleFieldId, visibleField);
             Shader.SetGlobalTexture(TrailId, previousHold);
             Shader.SetGlobalTexture(CenterPhaseId, previousCenterPhase);
-            Shader.SetGlobalVector(RecoveryId, new Vector4(Mathf.Max(0f, config.HoldDuration),
+            Shader.SetGlobalVector(RecoveryId, new Vector4(0f,
                 Mathf.Max(0f, config.RecoveryFrequency) * 2f * Mathf.PI,
                 trailSupportsLinear ? 1f : 0f, Mathf.Clamp01(config.CenterFlattening)));
             Shader.SetGlobalVector(FieldTexelSizeId, new Vector4(1f / resolution, 1f / resolution, resolution, resolution));

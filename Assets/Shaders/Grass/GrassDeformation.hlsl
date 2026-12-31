@@ -7,7 +7,7 @@ Texture2D<float2> _RpgGrassTrail;
 SamplerState sampler_RpgGrassTrail;
 Texture2D<float2> _RpgGrassCenterPhase;
 SamplerState sampler_RpgGrassCenterPhase;
-float4 _RpgGrassRecovery; // hold duration, angular frequency, linear filtering supported, centre flattening
+float4 _RpgGrassRecovery; // unused, angular frequency, linear filtering supported, centre flattening
 float4 _RpgGrassField_TexelSize;
 float4 _RpgGrassFieldRect; // xy = world minimum XZ, z = inverse size, w = enabled
 float4 _RpgGrassBend; // horizontal, downward, height tolerance, max blade height

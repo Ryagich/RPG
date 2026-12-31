@@ -18,22 +18,26 @@ MonoBehaviour:
   <Resolution>k__BackingField: 256
   <WorldSize>k__BackingField: 24
   <EntitySlots>k__BackingField: 16
+  <SelectionHysteresis>k__BackingField: 0.75
   <SourceRadiusMultiplier>k__BackingField: 5
   <SourceStrength>k__BackingField: 1
   <StationaryStrength>k__BackingField: 0.45
   <SpeedForMaxStrength>k__BackingField: 4
-  <HoldDuration>k__BackingField: 0
-  <RecoveryHalfLife>k__BackingField: 1
-  <RecoveryFrequency>k__BackingField: 0.8
   <PressSpeed>k__BackingField: 7
-  <SelectionHysteresis>k__BackingField: 0.75
   <MaxSweepDistance>k__BackingField: 3
   <HorizontalBend>k__BackingField: 0.95
   <DownwardBend>k__BackingField: 0.65
+  <HeightTolerance>k__BackingField: 0.35
+  <MaxBladeHeight>k__BackingField: 4
   <CenterFlattening>k__BackingField: 1
   <CenterRadiusMultiplier>k__BackingField: 2
   <CenterDirectionResponse>k__BackingField: 0.12
   <RecontactTurnSpeed>k__BackingField: 120
   <DirectionRetentionStrength>k__BackingField: 0.25
-  <HeightTolerance>k__BackingField: 0.35
-  <MaxBladeHeight>k__BackingField: 4
+  <HoldTimeMultiplier>k__BackingField: 0.6
+  <MaxHoldDuration>k__BackingField: 4
+  <RecoveryHalfLife>k__BackingField: 0.5
+  <MaxRecoveryHalfLife>k__BackingField: 1
+  <RecoveryFrequency>k__BackingField: 0.8
+  <MinRecoveryFrequency>k__BackingField: 0.25
+  <RecoverySlowdownContactTime>k__BackingField: 5
