@@ -25,6 +25,9 @@ MonoBehaviour:
   <SpeedForMaxStrength>k__BackingField: 4
   <PressSpeed>k__BackingField: 7
   <MaxSweepDistance>k__BackingField: 3
+  <ItemSlots>k__BackingField: 16
+  <ItemStrength>k__BackingField: 1
+  <ItemRadiusMultiplier>k__BackingField: 2
   <HorizontalBend>k__BackingField: 0.95
   <DownwardBend>k__BackingField: 0.65
   <HeightTolerance>k__BackingField: 0.35

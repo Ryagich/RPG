@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace World.Grass
 {
-    /// <summary>Scene-owned visual simulation. It observes characters after movement;
+    /// <summary>Scene-owned visual simulation. It observes characters and world items after movement;
     /// neither movement nor combat depends on this system.</summary>
     public sealed class GrassDeformationField : IStartable, ILateTickable, IDisposable
     {
@@ -28,6 +28,7 @@ namespace World.Grass
         private readonly Vector4[] previousData = new Vector4[64];
         private readonly Vector4[] currentData = new Vector4[64];
         private readonly Vector4[] directionData = new Vector4[64];
+        private readonly GrassWorldItemSources itemSources = new();
         private readonly HashSet<GrassDeformationSource> previousSelection = new();
         private readonly List<(Renderer renderer, Bounds bounds)> adjustedBounds = new();
         private readonly List<Material> materials = new();
@@ -38,6 +39,8 @@ namespace World.Grass
         private RenderTexture nextHold;
         private RenderTexture previousCenterPhase;
         private RenderTexture nextCenterPhase;
+        private Texture2D itemContacts;
+        private Color[] itemPixels;
         private ComputeShader compute;
         private int kernel;
         private int resolution;
@@ -102,6 +105,14 @@ namespace World.Grass
                 nextHold = CreateTexture("Grass hold output", holdFormat);
                 previousCenterPhase = CreateTexture("Grass centre phase history", phaseFormat);
                 nextCenterPhase = CreateTexture("Grass centre phase output", phaseFormat);
+                itemContacts = new Texture2D(resolution, resolution, TextureFormat.RGBAFloat, false, true)
+                {
+                    name = "Grass item contact projection",
+                    filterMode = FilterMode.Point,
+                    wrapMode = TextureWrapMode.Clamp,
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+                itemPixels = new Color[resolution * resolution];
                 ExpandRenderBounds(default, allLoadedScenes: true);
                 SceneManager.sceneLoaded += OnSceneLoaded;
                 ready = true;
@@ -173,7 +184,11 @@ namespace World.Grass
                 || Mathf.Abs(offset.x) >= resolution || Mathf.Abs(offset.y) >= resolution
                 || (hasHistory && (position - lastAnchorPosition).sqrMagnitude
                     > config.MaxSweepDistance * config.MaxSweepDistance);
-            if (clear) previousSelection.Clear();
+            if (clear)
+            {
+                previousSelection.Clear();
+                itemSources.Reset();
+            }
             originCell = nextOrigin;
             previousAnchor = anchor;
             lastAnchorPosition = position;
@@ -187,6 +202,10 @@ namespace World.Grass
                 directionData[i] = new Vector4(sample.Direction.x, sample.Direction.z,
                     sample.BodyRadius * Mathf.Max(0.1f, config.CenterRadiusMultiplier), sample.BodyRadius);
             }
+            itemSources.Rasterize(config, position, worldSize, texelSize, resolution,
+                new Vector2(originCell.x * texelSize, originCell.y * texelSize), itemPixels);
+            itemContacts.SetPixels(itemPixels);
+            itemContacts.Apply(false, false);
 
             compute.SetInt("_Resolution", resolution);
             compute.SetInts("_HistoryOffset", offset.x, offset.y);
@@ -205,6 +224,7 @@ namespace World.Grass
             compute.SetFloat("_PressResponse", 1f - Mathf.Exp(-Mathf.Max(0.05f, config.PressSpeed) * deltaTime));
             compute.SetFloat("_HeightTolerance", Mathf.Max(0.05f, config.HeightTolerance));
             compute.SetFloat("_CenterStrength", Mathf.Clamp01(config.SourceStrength));
+            compute.SetFloat("_ItemStrength", Mathf.Clamp01(config.ItemStrength));
             compute.SetFloat("_CenterDirectionResponse", Mathf.Clamp01(config.CenterDirectionResponse));
             compute.SetFloat("_RecontactTurnSpeed", Mathf.Max(0f, config.RecontactTurnSpeed) * Mathf.Deg2Rad);
             compute.SetFloat("_DirectionRetentionStrength", Mathf.Clamp(config.DirectionRetentionStrength, 0.001f, 1f));
@@ -213,6 +233,7 @@ namespace World.Grass
             compute.SetVectorArray("_SourcePrevious", previousData);
             compute.SetVectorArray("_SourceCurrent", currentData);
             compute.SetVectorArray("_SourceDirection", directionData);
+            compute.SetTexture(kernel, "_ItemContacts", itemContacts);
             compute.SetTexture(kernel, "_PreviousField", previousField);
             compute.SetTexture(kernel, "_NextField", nextField);
             compute.SetTexture(kernel, "_NextVisibleField", visibleField);
@@ -294,11 +315,18 @@ namespace World.Grass
                 if (!allLoadedScenes && renderer.gameObject.scene != scene) continue;
                 renderer.GetSharedMaterials(materials);
                 bool affected = false;
+                float localPadding = 0f;
                 foreach (var material in materials)
-                    if (material != null && material.shader == config.GrassShader) { affected = true; break; }
+                {
+                    if (material == null || material.shader != config.GrassShader) continue;
+                    affected = true;
+                    if (material.HasProperty("_RpgInteractionBoundsPadding"))
+                        localPadding = Mathf.Max(localPadding, material.GetFloat("_RpgInteractionBoundsPadding"));
+                }
                 if (!affected) continue;
                 var bounds = renderer.localBounds;
                 adjustedBounds.Add((renderer, bounds));
+                bounds.extents += Vector3.one * Mathf.Max(0f, localPadding);
                 var inverse = renderer.worldToLocalMatrix;
                 bounds.extents += new Vector3(
                     Vector3.Dot(new Vector3(Mathf.Abs(inverse.m00), Mathf.Abs(inverse.m01), Mathf.Abs(inverse.m02)), margin),
@@ -327,6 +355,7 @@ namespace World.Grass
         {
             foreach (var source in registry.Sources)
                 source?.ResetHistory();
+            itemSources.Reset();
         }
 
         public void Dispose()
@@ -350,11 +379,14 @@ namespace World.Grass
             Release(nextHold);
             Release(previousCenterPhase);
             Release(nextCenterPhase);
+            if (itemContacts != null) Object.Destroy(itemContacts);
             if (compute != null) Object.Destroy(compute);
             previousField = nextField = null;
             visibleField = null;
             previousHold = nextHold = null;
             previousCenterPhase = nextCenterPhase = null;
+            itemContacts = null;
+            itemPixels = null;
             compute = null;
         }
 

@@ -6,6 +6,7 @@ Texture2D<float4> _PreviousHold;
 RWTexture2D<float4> _NextHold;
 Texture2D<float2> _PreviousCenterPhase;
 RWTexture2D<float2> _NextCenterPhase;
+Texture2D<float4> _ItemContacts; // xy = direction, z = collider underside height, w = coverage and strength
 // xyz = previous/current foot position, w = radius/strength.
 float4 _SourcePrevious[64];
 float4 _SourceCurrent[64];
@@ -26,6 +27,7 @@ float _MinRecoveryFrequency;
 float _PressResponse;
 float _HeightTolerance;
 float _CenterStrength;
+float _ItemStrength;
 float _CenterDirectionResponse;
 float _RecontactTurnSpeed;
 float _DirectionRetentionStrength;
@@ -85,13 +87,15 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     float recontactWeight = 0;
     float pressure = 0;
     float centerPressure = 0;
+    float centerInfluence = 0;
     float heightSum = 0;
     bool contacted = false;
+    float4 itemContact = _ItemContacts.Load(int3(id.xy, 0));
     RpgGrassRecoveryParameters(trail.w, recoveryRate, recoveryFrequency);
     // Use the visible bend, including the current recovery phase, so weak or
     // nearly recovered grass can follow an approaching character in time.
     float directionRetention = 0;
-    if (_SourceCount > 0 && field.b > 0.001)
+    if ((_SourceCount > 0 || itemContact.w > 0) && field.b > 0.001)
     {
         float recoveryAge = max(0, trail.x - trail.z);
         float visibleBend = length(field.rg) * abs(cos(recoveryAge * recoveryFrequency));
@@ -99,18 +103,31 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
     }
     float dominantHeight = field.b > 0.001 ? field.a / field.b : 0;
     bool hasHeight = field.b > 0.001;
-    for (int i = 0; i < _SourceCount; ++i)
+    for (int i = 0; i <= _SourceCount; ++i)
     {
-        float4 start = _SourcePrevious[i];
-        float4 end = _SourceCurrent[i];
-        float2 segment = end.xz - start.xz;
-        float t = saturate(dot(position - start.xz, segment) / max(dot(segment, segment), 0.00001));
-        float2 closest = lerp(start.xz, end.xz, t);
-        float2 away = position - closest;
-        float distanceToSource = length(away);
-        float weight = (1 - smoothstep(0, max(start.w, 0.01), distanceToSource)) * end.w;
+        bool item = i == _SourceCount;
+        float4 start = 0, end = 0, sourceDirection = 0;
+        float2 away = 0;
+        float distanceToSource = 0, weight, height;
+        if (item)
+        {
+            weight = itemContact.w;
+            height = itemContact.z;
+            sourceDirection.xy = itemContact.xy;
+        }
+        else
+        {
+            start = _SourcePrevious[i];
+            end = _SourceCurrent[i];
+            sourceDirection = _SourceDirection[i];
+            float2 segment = end.xz - start.xz;
+            float t = saturate(dot(position - start.xz, segment) / max(dot(segment, segment), 0.00001));
+            away = position - lerp(start.xz, end.xz, t);
+            distanceToSource = length(away);
+            weight = (1 - smoothstep(0, max(start.w, 0.01), distanceToSource)) * end.w;
+            height = lerp(start.y, end.y, t);
+        }
         if (weight <= 0) continue;
-        float height = lerp(start.y, end.y, t);
         // A 2D field can represent one contact height per texel. Keep the strongest layer.
         if (hasHeight && abs(height - dominantHeight) > _HeightTolerance)
         {
@@ -122,11 +139,11 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
             directionRetention = 0;
             directionSum = 0;
             recontactDirectionSum = 0;
-            totalWeight = recontactWeight = pressure = centerPressure = heightSum = 0;
+            totalWeight = recontactWeight = pressure = centerPressure = centerInfluence = heightSum = 0;
         }
         if (!hasHeight || weight > max(field.b, pressure)) dominantHeight = height;
         hasHeight = true;
-        float2 travel = _SourceDirection[i].xy;
+        float2 travel = sourceDirection.xy;
         float2 side = float2(-travel.y, travel.x);
         // Rotate through the travel direction at the centre instead of
         // interpolating opposite side vectors through zero. The transition
@@ -136,13 +153,13 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         float transitionWidth = max(2 * _FieldOrigin.z, 0.05);
         float transition = smoothstep(-transitionWidth, transitionWidth, signedSide);
         float angle = transition * 3.14159265;
-        float2 direction = travel * sin(angle) - side * cos(angle);
+        float2 direction = item ? travel : travel * sin(angle) - side * cos(angle);
         directionSum += direction * weight;
         // Weak bends react across the footprint; established bends retain
         // their direction until the body approaches them.
-        float bodyRadius = max(0.01, min(start.w, _SourceDirection[i].w));
+        float bodyRadius = max(0.01, min(start.w, sourceDirection.w));
         float contactRadius = lerp(max(start.w, 0.01), bodyRadius, directionRetention);
-        if (distanceToSource < contactRadius)
+        if (!item && distanceToSource < contactRadius)
         {
             float previousDistance = length(position - start.xz);
             float previousContact = 1 - smoothstep(0, contactRadius, previousDistance);
@@ -156,9 +173,15 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
         heightSum += height * weight;
         totalWeight += weight;
         pressure = max(pressure, weight);
-        float centerRadius = max(0.01, min(start.w, _SourceDirection[i].z));
-        centerPressure = max(centerPressure,
-            (1 - smoothstep(0, centerRadius, distanceToSource)) * _CenterStrength);
+        float centerRadius = max(0.01, min(start.w, sourceDirection.z));
+        float centerFalloff = item ? saturate(weight / max(_ItemStrength, 0.00001))
+            : 1 - smoothstep(0, centerRadius, distanceToSource);
+        float sourceCenterPressure = item ? weight : centerFalloff * _CenterStrength;
+        if (sourceCenterPressure > centerPressure)
+        {
+            centerPressure = sourceCenterPressure;
+            centerInfluence = centerFalloff;
+        }
         contacted = true;
     }
 
@@ -203,8 +226,6 @@ void UpdateField(uint3 id : SV_DispatchThreadID)
             float2 freeTarget = targetDirection / targetLength;
             float freeAngle = atan2(currentUnit.x * freeTarget.y - currentUnit.y * freeTarget.x,
                 dot(currentUnit, freeTarget)) * influence;
-            float centerInfluence = _CenterStrength > 0.00001
-                ? saturate(centerPressure / _CenterStrength) : 0;
             float heldAngle = 0;
             float recontactLength = length(recontactDirectionSum);
             if (recontactLength > 0.00001)

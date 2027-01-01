@@ -9,6 +9,11 @@ Shader "RPG/World/Interactive Grass"
 		[HideInInspector] _EmissionColor("Emission Color", Color) = (1,1,1,1)
 		[Header(Interaction)] _RpgGrassTipScale("Interaction Tip Mask Scale", Float) = 1
 		[Toggle] _RpgGrassUsePivot("Sample Per Flower", Float) = 0
+		[Toggle] _RpgTallPlant("Tall Plant Interaction", Float) = 0
+		_RpgTallPlantRigidFrom("Tall Plant Rigid Height", Range(0.05,1)) = 0.65
+		_RpgTallPlantTip("Tall Plant Tip (Object Space)", Vector) = (0,1,0,0)
+		_RpgTallPlantRadius("Tall Plant Sampling Radius", Float) = 0.5
+		_RpgInteractionBoundsPadding("Interaction Bounds Padding", Float) = 0
 		[HideInInspector] _AlphaCutoff("Alpha Cutoff ", Range(0, 1)) = 0.5
 		[ASEBegin][Header(Leaves)]_LeafTex("LeafTex", 2D) = "white" {}
 		_LeafNormalMap("LeafNormalMap", 2D) = "bump" {}
@@ -338,6 +343,11 @@ Shader "RPG/World/Interactive Grass"
 			float _WindBaseline;
 			float _RpgGrassTipScale;
 			float _RpgGrassUsePivot;
+			float _RpgTallPlant;
+			float _RpgTallPlantRigidFrom;
+			float4 _RpgTallPlantTip;
+			float _RpgTallPlantRadius;
+			float _RpgInteractionBoundsPadding;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -524,7 +534,18 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
+				float3 interactionOffset;
+				if (_RpgTallPlant > 0.5)
+				{
+					float3 rootWS = TransformObjectToWorld(float3(0, 0, 0));
+					float3 tipWS = TransformObjectToWorld(_RpgTallPlantTip.xyz);
+					float3 radiusXWS = TransformObjectToWorld(float3(_RpgTallPlantRadius, 0, 0)) - rootWS;
+					float3 radiusZWS = TransformObjectToWorld(float3(0, 0, _RpgTallPlantRadius)) - rootWS;
+					interactionOffset = RpgTallPlantOffset(ase_worldPos, rootWS, tipWS, radiusXWS, radiusZWS, _RpgTallPlantRigidFrom);
+				}
+				else
+					interactionOffset = RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot.xyz), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale);
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(interactionOffset, 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else
@@ -1059,6 +1080,11 @@ Shader "RPG/World/Interactive Grass"
 			float _WindBaseline;
 			float _RpgGrassTipScale;
 			float _RpgGrassUsePivot;
+			float _RpgTallPlant;
+			float _RpgTallPlantRigidFrom;
+			float4 _RpgTallPlantTip;
+			float _RpgTallPlantRadius;
+			float _RpgInteractionBoundsPadding;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -1243,7 +1269,18 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
+				float3 interactionOffset;
+				if (_RpgTallPlant > 0.5)
+				{
+					float3 rootWS = TransformObjectToWorld(float3(0, 0, 0));
+					float3 tipWS = TransformObjectToWorld(_RpgTallPlantTip.xyz);
+					float3 radiusXWS = TransformObjectToWorld(float3(_RpgTallPlantRadius, 0, 0)) - rootWS;
+					float3 radiusZWS = TransformObjectToWorld(float3(0, 0, _RpgTallPlantRadius)) - rootWS;
+					interactionOffset = RpgTallPlantOffset(ase_worldPos, rootWS, tipWS, radiusXWS, radiusZWS, _RpgTallPlantRigidFrom);
+				}
+				else
+					interactionOffset = RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot.xyz), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale);
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(interactionOffset, 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else
@@ -1539,6 +1576,11 @@ Shader "RPG/World/Interactive Grass"
 			float _WindBaseline;
 			float _RpgGrassTipScale;
 			float _RpgGrassUsePivot;
+			float _RpgTallPlant;
+			float _RpgTallPlantRigidFrom;
+			float4 _RpgTallPlantTip;
+			float _RpgTallPlantRadius;
+			float _RpgInteractionBoundsPadding;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -1721,7 +1763,18 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
+				float3 interactionOffset;
+				if (_RpgTallPlant > 0.5)
+				{
+					float3 rootWS = TransformObjectToWorld(float3(0, 0, 0));
+					float3 tipWS = TransformObjectToWorld(_RpgTallPlantTip.xyz);
+					float3 radiusXWS = TransformObjectToWorld(float3(_RpgTallPlantRadius, 0, 0)) - rootWS;
+					float3 radiusZWS = TransformObjectToWorld(float3(0, 0, _RpgTallPlantRadius)) - rootWS;
+					interactionOffset = RpgTallPlantOffset(ase_worldPos, rootWS, tipWS, radiusXWS, radiusZWS, _RpgTallPlantRigidFrom);
+				}
+				else
+					interactionOffset = RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot.xyz), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale);
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(interactionOffset, 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else
@@ -2009,6 +2062,11 @@ Shader "RPG/World/Interactive Grass"
 			float _WindBaseline;
 			float _RpgGrassTipScale;
 			float _RpgGrassUsePivot;
+			float _RpgTallPlant;
+			float _RpgTallPlantRigidFrom;
+			float4 _RpgTallPlantTip;
+			float _RpgTallPlantRadius;
+			float _RpgInteractionBoundsPadding;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -2536,6 +2594,11 @@ Shader "RPG/World/Interactive Grass"
 			float _WindBaseline;
 			float _RpgGrassTipScale;
 			float _RpgGrassUsePivot;
+			float _RpgTallPlant;
+			float _RpgTallPlantRigidFrom;
+			float4 _RpgTallPlantTip;
+			float _RpgTallPlantRadius;
+			float _RpgInteractionBoundsPadding;
 			float _TotalWindAmount;
 			float _Y_multiplier;
 			float _TrunkFlatColourSwitch;
@@ -2723,7 +2786,18 @@ Shader "RPG/World/Interactive Grass"
 					float3 defaultVertexValue = float3(0, 0, 0);
 				#endif
 				float3 vertexValue = ( Jitter68 + float4( Wind201 , 0.0 ) ).rgb;
-				vertexValue += mul(GetWorldToObjectMatrix(), float4(RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale), 0)).xyz;
+				float3 interactionOffset;
+				if (_RpgTallPlant > 0.5)
+				{
+					float3 rootWS = TransformObjectToWorld(float3(0, 0, 0));
+					float3 tipWS = TransformObjectToWorld(_RpgTallPlantTip.xyz);
+					float3 radiusXWS = TransformObjectToWorld(float3(_RpgTallPlantRadius, 0, 0)) - rootWS;
+					float3 radiusZWS = TransformObjectToWorld(float3(0, 0, _RpgTallPlantRadius)) - rootWS;
+					interactionOffset = RpgTallPlantOffset(ase_worldPos, rootWS, tipWS, radiusXWS, radiusZWS, _RpgTallPlantRigidFrom);
+				}
+				else
+					interactionOffset = RpgGrassOffset(ase_worldPos, lerp(ase_worldPos, TransformObjectToWorld(v.grassPivot.xyz), _RpgGrassUsePivot), v.ase_color.g * _RpgGrassTipScale);
+				vertexValue += mul(GetWorldToObjectMatrix(), float4(interactionOffset, 0)).xyz;
 				#ifdef ASE_ABSOLUTE_VERTEX_POS
 					v.vertex.xyz = vertexValue;
 				#else

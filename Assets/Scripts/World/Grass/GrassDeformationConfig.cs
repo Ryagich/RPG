@@ -6,7 +6,7 @@ namespace World.Grass
     public sealed class GrassDeformationConfig : ScriptableObject
     {
         [field: Header("Общие настройки")]
-        [field: SerializeField, Tooltip("Включает пригибание травы игроком и NPC. Изменение применяется во время игры; при отключении карта освобождается, ветер сохраняется.")]
+        [field: SerializeField, Tooltip("Включает пригибание травы игроком, NPC и мировыми предметами. Изменение применяется во время игры; при отключении карта освобождается, ветер сохраняется.")]
         public bool Enabled { get; private set; } = true;
         [field: SerializeField, Tooltip("Compute-шейдер, который каждый кадр обновляет карту следов и восстановления травы. Без него интерактивная деформация не работает.")]
         public ComputeShader Compute { get; private set; }
@@ -19,7 +19,7 @@ namespace World.Grass
         public float WorldSize { get; private set; } = 24f;
         [field: SerializeField, Range(1, 64), Tooltip("Максимум персонажей, одновременно записывающих следы на карту. Одно место зарезервировано для игрока; остальные занимают ближайшие NPC. Большее значение увеличивает нагрузку на видеокарту.")]
         public int EntitySlots { get; private set; } = 16;
-        [field: SerializeField, Min(0f), Tooltip("Запас расстояния в метрах для уже выбранных NPC, когда доступных мест на карте не хватает всем. Уменьшает частое переключение между NPC на похожем расстоянии от игрока.")]
+        [field: SerializeField, Min(0f), Tooltip("Запас расстояния в метрах для уже выбранных NPC и предметов, когда доступных мест на карте не хватает всем. Уменьшает частое переключение между близкими к игроку источниками.")]
         public float SelectionHysteresis { get; private set; } = 0.75f;
         [field: Header("Контакт с персонажем")]
         [field: SerializeField, Min(0.1f), Tooltip("Множитель горизонтального радиуса капсулы персонажа для отпечатка игрока и NPC.")]
@@ -32,8 +32,15 @@ namespace World.Grass
         public float SpeedForMaxStrength { get; private set; } = 4f;
         [field: SerializeField, Min(0.05f), Tooltip("Скорость усиления прижима при новом касании. Не влияет на восстановление оставленного следа.")]
         public float PressSpeed { get; private set; } = 18f;
-        [field: SerializeField, Min(0.1f), Tooltip("Максимальное перемещение персонажа за кадр в метрах, при котором между старым и новым положением рисуется непрерывный след. Более длинный скачок считается телепортацией; для игрока он также очищает историю карты.")]
+        [field: SerializeField, Min(0.1f), Tooltip("Максимальное перемещение персонажа или предмета за кадр в метрах, при котором между старым и новым положением рисуется непрерывный след. Более длинный скачок считается телепортацией; для игрока он также очищает историю карты.")]
         public float MaxSweepDistance { get; private set; } = 3f;
+        [field: Header("Контакт с предметами")]
+        [field: SerializeField, Range(0, 32), Tooltip("Максимум мировых предметов, одновременно пригибающих траву. Выбираются ближайшие; места персонажей учитываются отдельно. Ноль отключает реакцию на предметы.")]
+        public int ItemSlots { get; private set; } = 16;
+        [field: SerializeField, Range(0f, 1f), Tooltip("Сила прижима травы мировыми предметами. Ноль отключает новые следы от предметов.")]
+        public float ItemStrength { get; private set; } = 1f;
+        [field: SerializeField, Min(0.1f), Tooltip("Множитель горизонтального размера отпечатка предмета относительно его коллайдеров. Единица сохраняет исходный размер; форма, поворот и расположение коллайдеров сохраняются.")]
+        public float ItemRadiusMultiplier { get; private set; } = 1f;
         [field: Header("Форма изгиба")]
         [field: SerializeField, Min(0f), Tooltip("Максимальная величина горизонтального смещения травы от полного прижима, в метрах. Фактическое смещение зависит от силы следа, высоты и маски вершин растения.")]
         public float HorizontalBend { get; private set; } = 0.45f;
