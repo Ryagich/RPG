@@ -38,6 +38,7 @@ namespace Container.Project
 
         [field: SerializeField] public InputConfig InputConfig { get; private set; }
         [field: SerializeField] public CameraConfig CameraConfig { get; private set; }
+        [field: SerializeField] public SprintCameraConfig SprintCameraConfig { get; private set; }
         [field: SerializeField] public DialogueCameraConfig DialogueCameraConfig { get; private set; }
         [field: SerializeField] public PlayerHeadLookConfig PlayerHeadLookConfig { get; private set; }
         [field: SerializeField] public PlayerMovementConfig PlayerMovementConfig { get; private set; }
@@ -101,6 +102,7 @@ namespace Container.Project
             // === Общие зависимости ===
             builder.RegisterInstance(InputConfig).AsSelf();
             builder.RegisterInstance(CameraConfig).AsSelf();
+            builder.RegisterInstance(SprintCameraConfig).AsSelf();
             builder.RegisterInstance(DialogueCameraConfig).AsSelf();
             builder.RegisterInstance(PlayerHeadLookConfig).AsSelf();
             builder.RegisterInstance(PlayerMovementConfig).AsSelf();

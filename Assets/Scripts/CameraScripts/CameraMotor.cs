@@ -14,6 +14,7 @@ namespace CameraScripts
     {
         private readonly CameraMovement cameraMovement;
         private readonly CameraMovementInPlace cameraMovementInPlace;
+        private readonly SprintCameraFieldOfView sprintFieldOfView;
         private readonly ISubscriber<GameModeChangedMessage> gameModeChangedSubscriber;
         private readonly ISubscriber<CameraLookInputMessage> cameraLookInputSubscriber;
         private readonly ISubscriber<CameraZoomInputMessage> cameraZoomInputSubscriber;
@@ -21,10 +22,12 @@ namespace CameraScripts
         private readonly CompositeDisposable disposables = new();
 
         private CameraModes cameraMode = CameraModes.Gameplay;
+        private bool isSprinting;
         private bool gameplayCameraInputRequestedDuringReturn;
 
         public CameraMotor(
             CameraConfig config,
+            SprintCameraConfig sprintCameraConfig,
             DialogueCameraConfig dialogueCameraConfig,
             TargetLockConfig targetLockConfig,
             Camera cam,
@@ -39,6 +42,7 @@ namespace CameraScripts
             var facingTarget = characterVisualRoot != null ? characterVisualRoot.transform : target;
 
             cameraMovement = new CameraMovement(config, targetLockConfig, camTransform, target, facingTarget);
+            sprintFieldOfView = new SprintCameraFieldOfView(cam, sprintCameraConfig);
             cameraMovementInPlace = new CameraMovementInPlace(
                 dialogueCameraConfig,
                 camTransform,
@@ -51,6 +55,7 @@ namespace CameraScripts
 
         public void Start()
         {
+            sprintFieldOfView.Initialize();
             gameModeChangedSubscriber.Subscribe(OnGameModeChanged).AddTo(disposables);
             cameraLookInputSubscriber.Subscribe(OnLookInput).AddTo(disposables);
             cameraZoomInputSubscriber.Subscribe(OnZoomInput).AddTo(disposables);
@@ -63,6 +68,7 @@ namespace CameraScripts
             disposables.Dispose();
             cameraMovement.Dispose();
             cameraMovementInPlace.Dispose();
+            sprintFieldOfView.Dispose();
         }
 
         public void Tick()
@@ -79,6 +85,7 @@ namespace CameraScripts
         /// </summary>
         public void LateTick()
         {
+            sprintFieldOfView.Tick(isSprinting, Time.deltaTime);
             if (cameraMode is CameraModes.Gameplay)
             {
                 cameraMovement.Tick(Time.deltaTime);
@@ -114,6 +121,11 @@ namespace CameraScripts
         public void ChangeGameplayTarget(Transform t)
         {
             cameraMovement.ChangeTarget(t);
+        }
+
+        public void SetSprinting(bool value)
+        {
+            isSprinting = value;
         }
 
         public void ChangeDialogueTarget(Transform framingAnchor, Transform faceAnchor)

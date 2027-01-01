@@ -146,6 +146,7 @@ namespace Container
             builder.Register<PlayerWadingStaminaMovementState>(Lifetime.Scoped)
                    .As<IStaminaMovementState>();
             builder.RegisterEntryPoint<CharacterMotor>().AsSelf();
+            builder.RegisterEntryPoint<SprintCameraCoordinator>();
             builder.RegisterEntryPoint<PlayerFootstepPlayer>().AsSelf();
             builder.RegisterEntryPoint<PlayerAnimationController>()
                    .AsSelf()
